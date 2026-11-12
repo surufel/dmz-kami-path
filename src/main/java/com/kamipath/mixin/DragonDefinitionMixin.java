@@ -20,7 +20,7 @@ public abstract class DragonDefinitionMixin {
 	private void kamipath$wishCount(CallbackInfoReturnable<Integer> cir) {
 		MixinHealth.markApplied(MixinHealth.WISH_COUNT);
 		int base = cir.getReturnValue();
-		int upgraded = KamiWishGate.wishCount(getId(), base, KamiWorldFlags.threeWishes());
+		int upgraded = KamiWishGate.wishCount(getId(), base, KamiWorldFlags.kamiWishCount());
 		if (upgraded != base) cir.setReturnValue(upgraded);
 	}
 }

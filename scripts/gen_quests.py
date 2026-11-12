@@ -3,7 +3,7 @@
 Usage: python gen_quests.py <default_quests dir> [--post-kami]
 
 Output mirrors <world>/dragonminez/: a saga manifest, its numbered quests, and (with --post-kami) the
-wish-unlock quests plus the side quest for the third wish.
+wish-unlock quests plus the two side quests that raise Shenron to two and then three wishes.
 """
 import json, os, shutil, sys
 
@@ -137,22 +137,33 @@ for number, (file_name, lang, level, giver, turn_in, objectives, rewards) in enu
     })
 
 if POST_KAMI:
-    write("sidequests/kami_saga/kami_third_wish.json", {
-        "id": "kami_third_wish",
-        "title": "kamipath.quest.kami_third_wish.name",
-        "description": "kamipath.quest.kami_third_wish.desc",
-        "type": "SIDEQUEST",
-        "category": "kami_saga",
-        "parallel_objectives": False,
-        "party_scaling": False,
-        "secret": False,
-        "claim_mode": "TREE_OR_NPC",
-        "quest_giver": "dende",
-        "turn_in": "dende",
-        "prerequisites": conditions(5000, [{"type": "SAGA_QUEST", "sagaId": SAGA, "questId": CEREMONY_ID}]),
-        "objectives": [{"type": "SENSE_KI", "count": 20}, spar("dragonminez:saga_piccolo_kami", int(tuned(5000) * 1.1))],
-        "rewards": [unlock("three_wishes")],
-    })
+    # More wishes per summoning, earned in two steps. Each needs the Kami ceremony and the last quest of
+    # one of DragonMineZ's own sagas (Frieza: quest 22, Buu: quest 42).
+    def wish_count_quest(quest_id, key, saga, last_quest, objectives):
+        write("sidequests/kami_saga/%s.json" % quest_id, {
+            "id": quest_id,
+            "title": "kamipath.quest.%s.name" % quest_id,
+            "description": "kamipath.quest.%s.desc" % quest_id,
+            "type": "SIDEQUEST",
+            "category": "kami_saga",
+            "parallel_objectives": False,
+            "party_scaling": False,
+            "secret": False,
+            "claim_mode": "TREE_OR_NPC",
+            "quest_giver": "dende",
+            "turn_in": "dende",
+            "prerequisites": conditions(5000, [
+                {"type": "SAGA_QUEST", "sagaId": SAGA, "questId": CEREMONY_ID},
+                {"type": "SAGA_QUEST", "sagaId": saga, "questId": last_quest},
+            ]),
+            "objectives": objectives,
+            "rewards": [unlock(key)],
+        })
+
+    wish_count_quest("kami_two_wishes", "two_wishes", "frieza_saga", 22,
+                     [talk("dende"), {"type": "MEDITATE", "seconds": 300}, {"type": "SENSE_KI", "count": 10}])
+    wish_count_quest("kami_three_wishes", "three_wishes", "buu_saga", 42,
+                     [{"type": "SENSE_KI", "count": 20}, spar("dragonminez:saga_piccolo_kami", int(tuned(5000) * 1.1))])
 
 with open(os.path.join(root, "index.txt"), "w", encoding="utf-8", newline="\n") as f:
     f.write("\n".join(index) + "\n")

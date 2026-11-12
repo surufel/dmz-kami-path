@@ -9,11 +9,22 @@ import org.junit.jupiter.api.Test;
 class KamiWishGateTest {
 	@Test
 	void countOnlyForShenronWhenActive() {
-		assertEquals(3, KamiWishGate.wishCount("shenron", 1, true));
-		assertEquals(1, KamiWishGate.wishCount("shenron", 1, false));
-		assertEquals(3, KamiWishGate.wishCount("porunga", 3, true));
-		assertEquals(1, KamiWishGate.wishCount("porunga", 1, true));
-		assertEquals(5, KamiWishGate.wishCount("shenron", 5, true));
+		assertEquals(3, KamiWishGate.wishCount("shenron", 1, 3));
+		assertEquals(2, KamiWishGate.wishCount("shenron", 1, 2));
+		assertEquals(1, KamiWishGate.wishCount("shenron", 1, 0));
+		assertEquals(3, KamiWishGate.wishCount("porunga", 3, 3));
+		assertEquals(1, KamiWishGate.wishCount("porunga", 1, 3));
+		assertEquals(5, KamiWishGate.wishCount("shenron", 5, 3));
+	}
+
+	@Test
+	void theKamiEarnsTwoWishesThenThree() {
+		assertEquals(0, KamiWishGate.kamiWishCount(java.util.Set.of()));
+		assertEquals(0, KamiWishGate.kamiWishCount(java.util.Set.of("life", "fortune")));
+		assertEquals(2, KamiWishGate.kamiWishCount(java.util.Set.of("two_wishes")));
+		assertEquals(3, KamiWishGate.kamiWishCount(java.util.Set.of("two_wishes", "three_wishes")));
+		// A Kami who earned the third wish under the old single quest keeps it.
+		assertEquals(3, KamiWishGate.kamiWishCount(java.util.Set.of("three_wishes")));
 	}
 
 	@Test

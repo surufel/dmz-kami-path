@@ -22,8 +22,8 @@ public final class KamiQuestSeeder {
 	private static final Logger LOG = Logger.getLogger("kamipath");
 
 	/**
-	 * Defaults shipped by 1.0.0 as loose side quests, replaced by the saga. They are moved aside, not
-	 * deleted, so the old and new quests do not both show up.
+	 * Defaults shipped by earlier versions and since replaced. They are moved aside, not deleted, so
+	 * the old and new quests do not both show up.
 	 */
 	static final List<String> RETIRED = List.of(
 			"sidequests/kami_path/1_pilgrim/kami_pilgrim_ascent.json",
@@ -37,7 +37,9 @@ public final class KamiQuestSeeder {
 			"sidequests/kami_path/4_candidate/kami_candidate_dragon.json",
 			"sidequests/kami_path/4_candidate/kami_candidate_guard.json",
 			"sidequests/kami_path/5_ascension/kami_ascension_counsel.json",
-			"sidequests/kami_path/5_ascension/kami_ascension_ceremony.json");
+			"sidequests/kami_path/5_ascension/kami_ascension_ceremony.json",
+			// 1.16.0: the single "third wish" quest became two, tied to the Frieza and Buu sagas.
+			"sidequests/kami_saga/kami_third_wish.json");
 
 	private KamiQuestSeeder() {
 	}

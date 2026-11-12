@@ -6,8 +6,9 @@ package com.kamipath.wish;
  */
 public final class KamiWishGate {
 	public static final String SHENRON = "shenron";
-	public static final int KAMI_WISH_COUNT = 3;
-	/** Unlock key of the side quest that raises Shenron to three wishes. */
+	/** Unlock key of the side quest (after the Frieza Saga) that raises Shenron to two wishes. */
+	public static final String TWO_WISHES = "two_wishes";
+	/** Unlock key of the side quest (after the Buu Saga) that raises Shenron to three wishes. */
 	public static final String THREE_WISHES = "three_wishes";
 
 	private static volatile int kamiStartIndex = -1;
@@ -15,8 +16,15 @@ public final class KamiWishGate {
 	private KamiWishGate() {
 	}
 
-	public static int wishCount(String dragonId, int base, boolean threeWishesUnlocked) {
-		return threeWishesUnlocked && SHENRON.equals(dragonId) ? Math.max(base, KAMI_WISH_COUNT) : base;
+	/** How many wishes the Kami has taught Shenron to grant: 0 (no change), 2 or 3. */
+	public static int kamiWishCount(java.util.Set<String> activeUnlocks) {
+		if (activeUnlocks.contains(THREE_WISHES)) return 3;
+		return activeUnlocks.contains(TWO_WISHES) ? 2 : 0;
+	}
+
+	/** Shenron grants the larger of his own count and the Kami's; other dragons are untouched. */
+	public static int wishCount(String dragonId, int base, int kamiWishCount) {
+		return SHENRON.equals(dragonId) ? Math.max(base, kamiWishCount) : base;
 	}
 
 	/** A wish with no unlock key is always available; otherwise its key must be in force. */

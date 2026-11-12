@@ -5,7 +5,7 @@ import java.util.List;
 /** Client mirror of the world Kami state. Holds plain values only (safe on both sides). */
 public final class ClientKamiWorld {
 	private static volatile boolean upgradeActive;
-	private static volatile boolean threeWishes;
+	private static volatile int kamiWishCount;
 	private static volatile boolean ballsInert;
 	private static volatile int kamiStartIndex = -1;
 	private static volatile int successionSeconds = 60;
@@ -14,9 +14,9 @@ public final class ClientKamiWorld {
 	private ClientKamiWorld() {
 	}
 
-	public static void set(boolean upgrade, boolean three, boolean inert, int startIndex, int successionValidSeconds, List<String> sets) {
+	public static void set(boolean upgrade, int wishCount, boolean inert, int startIndex, int successionValidSeconds, List<String> sets) {
 		upgradeActive = upgrade;
-		threeWishes = three;
+		kamiWishCount = wishCount;
 		ballsInert = inert;
 		kamiStartIndex = startIndex;
 		successionSeconds = successionValidSeconds;
@@ -27,8 +27,8 @@ public final class ClientKamiWorld {
 		return upgradeActive;
 	}
 
-	public static boolean threeWishes() {
-		return threeWishes;
+	public static int kamiWishCount() {
+		return kamiWishCount;
 	}
 
 	public static boolean ballsInert() {

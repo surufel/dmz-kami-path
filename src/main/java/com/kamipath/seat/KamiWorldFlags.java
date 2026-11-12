@@ -40,10 +40,10 @@ public final class KamiWorldFlags {
 		return ServerLifecycleHooks.getCurrentServer() != null ? serverUpgradeActive : ClientKamiWorld.upgradeActive();
 	}
 
-	/** Whether such a Kami has also earned the third wish. */
-	public static boolean threeWishes() {
+	/** How many wishes such a Kami has taught Shenron to grant: 0 (Shenron's own count), 2 or 3. */
+	public static int kamiWishCount() {
 		return ServerLifecycleHooks.getCurrentServer() != null
-				? serverActiveUnlocks.contains(KamiWishGate.THREE_WISHES) : ClientKamiWorld.threeWishes();
+				? KamiWishGate.kamiWishCount(serverActiveUnlocks) : ClientKamiWorld.kamiWishCount();
 	}
 
 	/** Server only: the wish unlocks currently in force. */

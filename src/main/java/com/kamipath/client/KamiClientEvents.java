@@ -116,7 +116,7 @@ public final class KamiClientEvents {
 		@SubscribeEvent
 		public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
 			ClientKamiState.set(0, false, false, 0, java.util.Map.of());
-			ClientKamiWorld.set(false, false, false, -1, 60, java.util.List.of());
+			ClientKamiWorld.set(false, 0, false, -1, 60, java.util.List.of());
 			ClientKiLocate.clear();
 			ClientSuccession.clear();
 			com.kamipath.rank.KamiTitles.clearClientTitles();

@@ -9,13 +9,13 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraftforge.network.NetworkEvent;
 
 /** Syncs world-level Kami state plus the server settings the client UI needs. */
-public record KamiWorldStateS2C(boolean upgradeActive, boolean threeWishes, boolean ballsInert, int kamiStartIndex,
+public record KamiWorldStateS2C(boolean upgradeActive, int kamiWishCount, boolean ballsInert, int kamiStartIndex,
 								int successionSeconds, List<String> clothingSets) {
 	private static final int MAX_SETS = 256;
 
 	public static void encode(KamiWorldStateS2C msg, FriendlyByteBuf buf) {
 		buf.writeBoolean(msg.upgradeActive);
-		buf.writeBoolean(msg.threeWishes);
+		buf.writeVarInt(msg.kamiWishCount);
 		buf.writeBoolean(msg.ballsInert);
 		buf.writeVarInt(msg.kamiStartIndex + 1);
 		buf.writeVarInt(msg.successionSeconds);
@@ -26,18 +26,18 @@ public record KamiWorldStateS2C(boolean upgradeActive, boolean threeWishes, bool
 
 	public static KamiWorldStateS2C decode(FriendlyByteBuf buf) {
 		boolean upgrade = buf.readBoolean();
-		boolean three = buf.readBoolean();
+		int wishCount = Math.max(0, Math.min(buf.readVarInt(), 3));
 		boolean inert = buf.readBoolean();
 		int start = buf.readVarInt() - 1;
 		int seconds = buf.readVarInt();
 		int count = Math.min(buf.readVarInt(), MAX_SETS);
 		List<String> sets = new ArrayList<>();
 		for (int i = 0; i < count; i++) sets.add(buf.readUtf(64));
-		return new KamiWorldStateS2C(upgrade, three, inert, start, seconds, sets);
+		return new KamiWorldStateS2C(upgrade, wishCount, inert, start, seconds, sets);
 	}
 
 	public static void handle(KamiWorldStateS2C msg, Supplier<NetworkEvent.Context> ctx) {
-		ctx.get().enqueueWork(() -> ClientKamiWorld.set(msg.upgradeActive, msg.threeWishes, msg.ballsInert, msg.kamiStartIndex,
+		ctx.get().enqueueWork(() -> ClientKamiWorld.set(msg.upgradeActive, msg.kamiWishCount, msg.ballsInert, msg.kamiStartIndex,
 				msg.successionSeconds, msg.clothingSets));
 		ctx.get().setPacketHandled(true);
 	}

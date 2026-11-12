@@ -15,4 +15,5 @@ quests/saga_kami_path/13_wishes_of_life.json
 quests/saga_kami_path/14_wishes_of_the_land.json
 quests/saga_kami_path/15_wishes_of_the_soul.json
 quests/saga_kami_path/16_wishes_of_fortune.json
-sidequests/kami_saga/kami_third_wish.json
+sidequests/kami_saga/kami_two_wishes.json
+sidequests/kami_saga/kami_three_wishes.json

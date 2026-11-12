@@ -1,7 +1,7 @@
 {
-  "id": "kami_third_wish",
-  "title": "kamipath.quest.kami_third_wish.name",
-  "description": "kamipath.quest.kami_third_wish.desc",
+  "id": "kami_three_wishes",
+  "title": "kamipath.quest.kami_three_wishes.name",
+  "description": "kamipath.quest.kami_three_wishes.desc",
   "type": "SIDEQUEST",
   "category": "kami_saga",
   "parallel_objectives": false,
@@ -17,6 +17,11 @@
         "type": "SAGA_QUEST",
         "sagaId": "kami_path",
         "questId": 12
+      },
+      {
+        "type": "SAGA_QUEST",
+        "sagaId": "buu_saga",
+        "questId": 42
       },
       {
         "type": "RACE",

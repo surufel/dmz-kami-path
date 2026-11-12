@@ -165,4 +165,42 @@ class KamiQuestSeederTest {
 				.resolve("1_pilgrim").resolve("kami_pilgrim_ascent.json")));
 		assertTrue(Files.exists(unrelated), "files the addon never shipped are left alone");
 	}
+
+	private static String bundled(String relative) throws IOException {
+		try (java.io.InputStream in = KamiQuestSeeder.class.getResourceAsStream("/data/kamipath/default_quests/" + relative)) {
+			assertTrue(in != null, relative + " is not bundled");
+			return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+		}
+	}
+
+	private static boolean needsSagaQuest(String questJson, String sagaId, int questId) {
+		for (com.google.gson.JsonElement condition : com.google.gson.JsonParser.parseString(questJson).getAsJsonObject()
+				.getAsJsonObject("prerequisites").getAsJsonArray("conditions")) {
+			com.google.gson.JsonObject c = condition.getAsJsonObject();
+			if ("SAGA_QUEST".equals(c.get("type").getAsString()) && sagaId.equals(c.get("sagaId").getAsString())
+					&& c.get("questId").getAsInt() == questId) return true;
+		}
+		return false;
+	}
+
+	@Test
+	void twoWishesNeedTheFriezaSagaAndThreeNeedTheBuuSaga() throws IOException {
+		String two = bundled("sidequests/kami_saga/kami_two_wishes.json");
+		String three = bundled("sidequests/kami_saga/kami_three_wishes.json");
+		assertTrue(needsSagaQuest(two, "frieza_saga", 22));
+		assertTrue(two.contains("\"key\": \"two_wishes\""));
+		assertTrue(needsSagaQuest(three, "buu_saga", 42));
+		assertTrue(three.contains("\"key\": \"three_wishes\""));
+	}
+
+	@Test
+	void theOldSingleThirdWishQuestIsRetired() throws IOException {
+		Path old = dmz().resolve("sidequests").resolve("kami_saga").resolve("kami_third_wish.json");
+		Files.createDirectories(old.getParent());
+		Files.writeString(old, "{}");
+		KamiQuestSeeder.seed(world);
+		assertFalse(Files.exists(old));
+		assertTrue(Files.exists(dmz().resolve("sidequests").resolve("kami_saga").resolve("kami_two_wishes.json")));
+		assertTrue(Files.exists(dmz().resolve("sidequests").resolve("kami_saga").resolve("kami_three_wishes.json")));
+	}
 }

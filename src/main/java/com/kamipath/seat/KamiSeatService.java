@@ -221,7 +221,7 @@ public final class KamiSeatService {
 
 	private static KamiWorldStateS2C worldState(MinecraftServer server) {
 		List<KamiRecord> kamis = KamiSeatData.get(server).kamis();
-		return new KamiWorldStateS2C(SeatRules.upgradeActive(kamis), KamiWorldFlags.threeWishes(),
+		return new KamiWorldStateS2C(SeatRules.upgradeActive(kamis), KamiWorldFlags.kamiWishCount(),
 				SeatRules.ballsInert(kamis, KamiConfig.get().getInertBallsWhenKamiDead()),
 				KamiWishGate.kamiStartIndex(), KamiConfig.get().getSuccessionAcceptSeconds(),
 				CreateClothingPower.availableSets());

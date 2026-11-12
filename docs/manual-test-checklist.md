@@ -113,3 +113,4 @@ Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/ka
 - [ ] Adding `{ "name": "A Feast", "description": "...", "levelRequirement": 0, "command": "/give @s minecraft:golden_carrot 16" }` offers the wish (with a living Kami) and granting it gives the carrots. A command without the leading "/" is skipped with a line in the log.
 - [ ] A wish with `"levelRequirement": 3000` shows "Requires level 3000" (red below it, green at or above) and is refused below that level.
 - [ ] "Pure Evil" is offered once the Wishes of the Soul are learned and sets the wisher's alignment to 0.
+- [ ] A new Kami gets Shenron's normal number of wishes. "The Second Wish" appears only after the last Frieza Saga quest and raises Shenron to two wishes; "The Third Wish" appears only after the last Buu Saga quest and raises him to three. `/kamipath wishes unlock <player> two_wishes` does the same for testing.
