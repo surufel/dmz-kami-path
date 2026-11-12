@@ -1,0 +1,33 @@
+package com.kamipath.rank;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+class RankRulesTest {
+	@Test
+	void advancesOneAtATime() {
+		assertTrue(RankRules.canAdvanceTo(0, 1));
+		assertTrue(RankRules.canAdvanceTo(4, 5));
+		assertFalse(RankRules.canAdvanceTo(0, 2));
+		assertFalse(RankRules.canAdvanceTo(5, 6));
+		assertFalse(RankRules.canAdvanceTo(2, 2));
+		assertFalse(RankRules.canAdvanceTo(3, 2));
+	}
+
+	@Test
+	void titleLossFloorsAtCandidate() {
+		assertEquals(4, RankRules.rankAfterTitleLoss(5));
+		assertEquals(3, RankRules.rankAfterTitleLoss(3));
+		assertEquals(0, RankRules.rankAfterTitleLoss(0));
+	}
+
+	@Test
+	void clampKeepsRankInRange() {
+		assertEquals(0, RankRules.clamp(-3));
+		assertEquals(5, RankRules.clamp(9));
+		assertEquals(2, RankRules.clamp(2));
+	}
+}

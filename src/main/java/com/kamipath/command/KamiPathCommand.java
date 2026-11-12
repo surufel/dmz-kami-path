@@ -1,0 +1,111 @@
+package com.kamipath.command;
+
+import com.kamipath.KamiPath;
+import com.kamipath.rank.KamiCapability;
+import com.kamipath.rank.RankRules;
+import com.kamipath.seat.KamiRecord;
+import com.kamipath.seat.KamiSeatData;
+import com.kamipath.seat.KamiSeatService;
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid = KamiPath.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+public final class KamiPathCommand {
+	private KamiPathCommand() {
+	}
+
+	@SubscribeEvent
+	public static void onRegisterCommands(RegisterCommandsEvent event) {
+		register(event.getDispatcher());
+	}
+
+	private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+		dispatcher.register(Commands.literal("kamipath")
+				.requires(source -> source.hasPermission(2))
+				.then(Commands.literal("rank")
+						.then(Commands.argument("player", EntityArgument.player())
+								.then(Commands.argument("rank", IntegerArgumentType.integer(0, RankRules.MAX))
+										.executes(KamiPathCommand::setRank))))
+				.then(Commands.literal("set")
+						.then(Commands.argument("player", EntityArgument.player())
+								.executes(ctx -> crown(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))
+				.then(Commands.literal("revoke")
+						.then(Commands.argument("player", EntityArgument.player())
+								.executes(KamiPathCommand::revoke)))
+				.then(Commands.literal("seat")
+						.then(Commands.literal("clear").executes(KamiPathCommand::clearSeat))
+						.then(Commands.literal("info").executes(KamiPathCommand::seatInfo))));
+	}
+
+	private static int setRank(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
+		int rank = IntegerArgumentType.getInteger(ctx, "rank");
+		if (rank >= RankRules.MAX) return crown(ctx.getSource(), player);
+		MinecraftServer server = ctx.getSource().getServer();
+		if (KamiSeatService.isKami(server, player.getUUID())) {
+			KamiSeatService.strip(server, player.getUUID(), "message.kamipath.stripped.admin");
+		}
+		KamiCapability.get(player).ifPresent(data -> data.setRank(rank));
+		KamiCapability.sync(player);
+		ctx.getSource().sendSuccess(() -> Component.translatable("commands.kamipath.rank.set", player.getDisplayName(), rank), true);
+		return 1;
+	}
+
+	private static int crown(CommandSourceStack source, ServerPlayer player) {
+		KamiSeatService.forceAscend(player);
+		source.sendSuccess(() -> Component.translatable("commands.kamipath.set", player.getDisplayName()), true);
+		return 1;
+	}
+
+	private static int revoke(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
+		MinecraftServer server = ctx.getSource().getServer();
+		if (!KamiSeatService.isKami(server, player.getUUID())) {
+			ctx.getSource().sendFailure(Component.translatable("commands.kamipath.revoke.not_kami", player.getDisplayName()));
+			return 0;
+		}
+		KamiSeatService.strip(server, player.getUUID(), "message.kamipath.stripped.admin");
+		ctx.getSource().sendSuccess(() -> Component.translatable("commands.kamipath.revoke", player.getDisplayName()), true);
+		return 1;
+	}
+
+	private static int clearSeat(CommandContext<CommandSourceStack> ctx) {
+		MinecraftServer server = ctx.getSource().getServer();
+		int count = 0;
+		for (KamiRecord record : KamiSeatData.get(server).kamis()) {
+			KamiSeatService.strip(server, record.uuid(), "message.kamipath.stripped.admin");
+			count++;
+		}
+		int cleared = count;
+		ctx.getSource().sendSuccess(() -> Component.translatable("commands.kamipath.seat.cleared", cleared), true);
+		return count;
+	}
+
+	private static int seatInfo(CommandContext<CommandSourceStack> ctx) {
+		MinecraftServer server = ctx.getSource().getServer();
+		var kamis = KamiSeatData.get(server).kamis();
+		if (kamis.isEmpty()) {
+			ctx.getSource().sendSuccess(() -> Component.translatable("commands.kamipath.seat.empty"), false);
+			return 0;
+		}
+		for (KamiRecord record : kamis) {
+			ctx.getSource().sendSuccess(() -> Component.translatable("commands.kamipath.seat.entry", record.name(),
+					String.valueOf(record.alive()), String.valueOf(record.good()),
+					String.valueOf(record.suspendedAtGameTime() >= 0)), false);
+		}
+		ctx.getSource().sendSuccess(() -> Component.translatable("commands.kamipath.seat.state",
+				String.valueOf(KamiSeatService.upgradeActive(server)), String.valueOf(KamiSeatService.ballsInert(server))), false);
+		return kamis.size();
+	}
+}

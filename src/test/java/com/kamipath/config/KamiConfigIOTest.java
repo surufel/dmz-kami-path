@@ -1,0 +1,84 @@
+package com.kamipath.config;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class KamiConfigIOTest {
+	@TempDir
+	Path dir;
+
+	private Path file() {
+		return dir.resolve("kamipath-server.json");
+	}
+
+	private long backups() throws IOException {
+		Path backup = dir.resolve("oldBackup");
+		if (!Files.isDirectory(backup)) return 0;
+		try (Stream<Path> s = Files.list(backup)) {
+			return s.count();
+		}
+	}
+
+	@Test
+	void missingFileWritesDefaults() {
+		KamiServerConfig config = KamiConfigIO.load(dir);
+		assertTrue(Files.exists(file()));
+		assertEquals(SeatMode.UNIQUE, config.getSeatMode());
+		assertEquals(3, config.getAlignmentGraceDays());
+		assertEquals(604800L, config.getReunite().getCooldownSeconds());
+		assertEquals(0.25, config.getWeightRankShares().get(3), 1e-9);
+	}
+
+	@Test
+	void existingFileNotOverwritten() throws IOException {
+		String custom = "{\n  \"configVersion\": \"1.0.0\",\n  \"alignmentGraceDays\": 7,\n  \"myNote\": \"keep me\"\n}";
+		Files.writeString(file(), custom);
+		byte[] before = Files.readAllBytes(file());
+		KamiServerConfig config = KamiConfigIO.load(dir);
+		assertEquals(7, config.getAlignmentGraceDays());
+		assertEquals(SeatMode.UNIQUE, config.getSeatMode());
+		assertArrayEquals(before, Files.readAllBytes(file()));
+		assertEquals(0, backups());
+	}
+
+	@Test
+	void olderVersionBackedUpAndRegenerated() throws IOException {
+		Files.writeString(file(), "{\"configVersion\": \"0.9.0\", \"alignmentGraceDays\": 5, \"seatMode\": \"UNLIMITED\"}");
+		KamiServerConfig config = KamiConfigIO.load(dir);
+		assertEquals(1, backups());
+		assertEquals(5, config.getAlignmentGraceDays());
+		assertEquals(SeatMode.UNLIMITED, config.getSeatMode());
+		String rewritten = Files.readString(file(), StandardCharsets.UTF_8);
+		assertTrue(rewritten.contains("\"1.0.0\""));
+		assertTrue(rewritten.contains("\"alignmentGraceDays\": 5"));
+	}
+
+	@Test
+	void malformedFileIsBackedUpNotCrashed() throws IOException {
+		Files.writeString(file(), "this is {{ not json");
+		KamiServerConfig config = KamiConfigIO.load(dir);
+		assertEquals(3, config.getAlignmentGraceDays());
+		assertEquals(1, backups());
+		assertTrue(Files.readString(file()).contains("\"1.0.0\""));
+	}
+
+	@Test
+	void gettersClampBadValues() throws IOException {
+		Files.writeString(file(), "{\"configVersion\": \"1.0.0\", \"restoreEarthRadius\": 99999, \"alignmentGraceDays\": -4, \"healOthers\": {\"cooldownSeconds\": -10}}");
+		KamiServerConfig config = KamiConfigIO.load(dir);
+		assertEquals(256, config.getRestoreEarthRadius());
+		assertEquals(0, config.getAlignmentGraceDays());
+		assertEquals(0L, config.getHealOthers().getCooldownSeconds());
+		assertEquals(16.0, config.getHealOthers().getRange(), 1e-9);
+	}
+}

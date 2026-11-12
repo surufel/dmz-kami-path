@@ -1,0 +1,132 @@
+package com.kamipath.seat;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
+
+/** World-level Kami state, stored on the Overworld. */
+public final class KamiSeatData extends SavedData {
+	private static final String NAME = "kamipath_seat";
+
+	private final List<KamiRecord> kamis = new ArrayList<>();
+	private final Set<UUID> pendingRevives = new HashSet<>();
+	private final Map<UUID, String> knownPlayers = new HashMap<>();
+
+	public static KamiSeatData get(MinecraftServer server) {
+		return server.overworld().getDataStorage().computeIfAbsent(KamiSeatData::load, KamiSeatData::new, NAME);
+	}
+
+	public List<KamiRecord> kamis() {
+		return List.copyOf(kamis);
+	}
+
+	public Optional<KamiRecord> find(UUID uuid) {
+		return kamis.stream().filter(k -> k.uuid().equals(uuid)).findFirst();
+	}
+
+	public void put(KamiRecord record) {
+		kamis.removeIf(k -> k.uuid().equals(record.uuid()));
+		kamis.add(record);
+		setDirty();
+	}
+
+	public boolean remove(UUID uuid) {
+		boolean removed = kamis.removeIf(k -> k.uuid().equals(uuid));
+		if (removed) setDirty();
+		return removed;
+	}
+
+	public void clearKamis() {
+		if (!kamis.isEmpty()) {
+			kamis.clear();
+			setDirty();
+		}
+	}
+
+	public Set<UUID> pendingRevives() {
+		return Set.copyOf(pendingRevives);
+	}
+
+	public void addPendingRevive(UUID uuid) {
+		if (pendingRevives.add(uuid)) setDirty();
+	}
+
+	public boolean takePendingRevive(UUID uuid) {
+		boolean removed = pendingRevives.remove(uuid);
+		if (removed) setDirty();
+		return removed;
+	}
+
+	public Map<UUID, String> knownPlayers() {
+		return Map.copyOf(knownPlayers);
+	}
+
+	public void rememberPlayer(UUID uuid, String name) {
+		if (!name.equals(knownPlayers.put(uuid, name))) setDirty();
+	}
+
+	public static KamiSeatData load(CompoundTag tag) {
+		KamiSeatData data = new KamiSeatData();
+		ListTag kamiList = tag.getList("Kamis", Tag.TAG_COMPOUND);
+		for (int i = 0; i < kamiList.size(); i++) {
+			CompoundTag k = kamiList.getCompound(i);
+			if (!k.hasUUID("Id")) continue;
+			data.kamis.add(new KamiRecord(k.getUUID("Id"), k.getString("Name"), k.getLong("Since"),
+					k.getBoolean("Alive"), k.getBoolean("Good"), k.getLong("SuspendedAt")));
+		}
+		ListTag revives = tag.getList("PendingRevives", Tag.TAG_COMPOUND);
+		for (int i = 0; i < revives.size(); i++) {
+			CompoundTag r = revives.getCompound(i);
+			if (r.hasUUID("Id")) data.pendingRevives.add(r.getUUID("Id"));
+		}
+		ListTag known = tag.getList("KnownPlayers", Tag.TAG_COMPOUND);
+		for (int i = 0; i < known.size(); i++) {
+			CompoundTag p = known.getCompound(i);
+			if (p.hasUUID("Id")) data.knownPlayers.put(p.getUUID("Id"), p.getString("Name"));
+		}
+		return data;
+	}
+
+	@Override
+	public CompoundTag save(CompoundTag tag) {
+		ListTag kamiList = new ListTag();
+		for (KamiRecord record : kamis) {
+			CompoundTag k = new CompoundTag();
+			k.putUUID("Id", record.uuid());
+			k.putString("Name", record.name());
+			k.putLong("Since", record.sinceMs());
+			k.putBoolean("Alive", record.alive());
+			k.putBoolean("Good", record.good());
+			k.putLong("SuspendedAt", record.suspendedAtGameTime());
+			kamiList.add(k);
+		}
+		tag.put("Kamis", kamiList);
+		ListTag revives = new ListTag();
+		for (UUID uuid : pendingRevives) {
+			CompoundTag r = new CompoundTag();
+			r.putUUID("Id", uuid);
+			revives.add(r);
+		}
+		tag.put("PendingRevives", revives);
+		ListTag known = new ListTag();
+		knownPlayers.forEach((uuid, name) -> {
+			CompoundTag p = new CompoundTag();
+			p.putUUID("Id", uuid);
+			p.putString("Name", name);
+			known.add(p);
+		});
+		tag.put("KnownPlayers", known);
+		return tag;
+	}
+}
