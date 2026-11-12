@@ -1,5 +1,7 @@
 package com.kamipath.seat;
 
+import com.kamipath.power.KiLocateService;
+import com.kamipath.rank.KamiPlayerData;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -90,6 +92,30 @@ public final class KamiSeatService {
 		broadcastWorldState(server);
 	}
 
+	/**
+	 * A player who is no longer Namekian loses everything the path gave: the seat and title, the rank and
+	 * its powers, the wishes they taught Shenron, and a running Ki Locate.
+	 *
+	 * @return true if there was anything to take away
+	 */
+	public static boolean leavePathIfNotNamekian(ServerPlayer player) {
+		if (!DmzStats.isReady(player)) return false;
+		int rank = KamiCapability.rank(player);
+		MinecraftServer server = player.server;
+		KamiSeatData data = KamiSeatData.get(server);
+		boolean onPath = rank > RankRules.NONE || data.find(player.getUUID()).isPresent() || !data.unlocksOf(player.getUUID()).isEmpty();
+		if (!onPath || RankRules.rankForRace(Math.max(rank, 1), DmzStats.isNamekian(player)) != RankRules.NONE) return false;
+		if (data.remove(player.getUUID())) OFFERS.values().removeIf(offer -> offer.kami().equals(player.getUUID()));
+		OFFERS.remove(player.getUUID());
+		for (String key : List.copyOf(data.unlocksOf(player.getUUID()))) data.removeUnlock(player.getUUID(), key);
+		KamiCapability.get(player).ifPresent(KamiPlayerData::reset);
+		KiLocateService.stop(player);
+		KamiCapability.sync(player);
+		player.sendSystemMessage(Component.translatable("message.kamipath.left_path").withStyle(ChatFormatting.RED));
+		broadcastWorldState(server);
+		return true;
+	}
+
 	private static void demote(ServerPlayer player) {
 		KamiCapability.get(player).ifPresent(d -> d.setRank(RankRules.rankAfterTitleLoss(d.getRank())));
 		KamiCapability.sync(player);
@@ -100,6 +126,7 @@ public final class KamiSeatService {
 		MinecraftServer server = player.server;
 		KamiSeatData data = KamiSeatData.get(server);
 		data.rememberPlayer(player.getUUID(), player.getGameProfile().getName());
+		if (leavePathIfNotNamekian(player)) return;
 		var record = data.find(player.getUUID());
 		if (record.isEmpty()) {
 			if (KamiCapability.rank(player) >= RankRules.MAX) demote(player);

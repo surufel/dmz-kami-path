@@ -53,4 +53,12 @@ class RankRulesTest {
 		assertEquals(0x55FF55, RankRules.nameColor(4));
 		assertEquals(0x55FF55, RankRules.nameColor(1));
 	}
+
+	@Test
+	void onlyNamekiansStayOnThePath() {
+		assertEquals(5, RankRules.rankForRace(5, true));
+		assertEquals(0, RankRules.rankForRace(5, false));
+		assertEquals(0, RankRules.rankForRace(2, false));
+		assertEquals(0, RankRules.rankForRace(0, false));
+	}
 }

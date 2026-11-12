@@ -41,4 +41,9 @@ public final class RankRules {
 	public static int nameColor(int titleRank) {
 		return titleRank >= MAX ? KAMI_TITLE_COLOR : NAME_COLOR;
 	}
+
+	/** The path belongs to Namekians: any other race is off it entirely, whatever rank was reached. */
+	public static int rankForRace(int rank, boolean namekian) {
+		return namekian ? clamp(rank) : NONE;
+	}
 }

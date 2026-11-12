@@ -105,3 +105,4 @@ Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/ka
 ## Round 4 changes (todo.md)
 - [ ] The Kami's whole name and title ("Name, Kami-sama") are Dragon Ball yellow in chat, above the head and in the player list; lower ranks stay light green.
 - [ ] Reuniting all seven Dragon Balls leaves the Kami with 0 ki; gathering fewer than seven does not.
+- [ ] As Kami, change race to anything but Namekian (the race wish or DragonMineZ's own re-customize): within a few seconds the title, the Kami menu powers, the rank and the unlocked wishes are gone, the name is plain again, and the seat is free. Changing back to Namekian does not bring them back.

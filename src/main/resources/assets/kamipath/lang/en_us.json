@@ -82,7 +82,7 @@
   "message.kamipath.stripped.alignment": "Your heart stayed dark too long. You are no longer Kami.",
   "message.kamipath.stripped.admin": "An administrator has removed your title of Kami.",
   "message.kamipath.stripped.abdicated": "You have passed the title of Kami to your successor.",
-  "message.kamipath.stripped.race": "You are no longer Namekian. The title of Kami has left you.",
+  "message.kamipath.left_path": "You are no longer Namekian. Everything the Kami Path gave you - rank, powers and title - has left you.",
   "message.kamipath.balls_inert": "The Dragon Ball is cold stone. Earth's Guardian is dead.",
   "message.kamipath.succession.offered": "%s offers you the title of Kami. Open the Kami menu to answer.",
   "message.kamipath.succession.sent": "You offered the title of Kami to %s.",

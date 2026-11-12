@@ -74,9 +74,7 @@ public final class RaceChangeWish extends KamiWish {
 		player.refreshDimensions();
 		NetworkHandler.sendToTrackingEntityAndSelf(new StatsSyncS2C(player), player);
 
-		if (!race.equals(DmzStats.NAMEKIAN) && KamiSeatService.isKami(player.server, player.getUUID())) {
-			KamiSeatService.strip(player.server, player.getUUID(), "message.kamipath.stripped.race");
-		}
+		KamiSeatService.leavePathIfNotNamekian(player);
 		player.sendSystemMessage(Component.translatable("wish.kamipath.race_change.done", race).withStyle(ChatFormatting.GOLD));
 		// Hand over to DMZ's own re-customize flow so the player can fix their look for the new race.
 		new ReCustomizeWish("wish.kamipath.race_change.name", "wish.kamipath.race_change.desc").grant(player);

@@ -30,6 +30,12 @@ public final class KamiPlayerData {
 		return Map.copyOf(readyAt);
 	}
 
+	/** Back to a player who never set foot on the path: no rank, no cooldowns. */
+	public void reset() {
+		rank = RankRules.NONE;
+		readyAt.clear();
+	}
+
 	public CompoundTag save() {
 		CompoundTag tag = new CompoundTag();
 		tag.putInt("Rank", rank);
