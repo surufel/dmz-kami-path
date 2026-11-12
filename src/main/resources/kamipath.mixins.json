@@ -1,0 +1,20 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.kamipath.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "kamipath.refmap.json",
+  "mixins": [
+    "DragonDefinitionMixin",
+    "QuestEventsInvoker",
+    "WishManagerMixin",
+    "WishTypeAdapterFactoryMixin"
+  ],
+  "client": [
+    "client.BaseMenuScreenMixin",
+    "client.WishesScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

@@ -1,0 +1,30 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="kamipath"
+version="${mod_version}"
+displayName="DMZ Addon - Kami Path"
+description='''
+A Namekian progression for DragonMineZ: walk the path from pilgrim to Kami, Guardian of Earth.
+'''
+
+[[dependencies.kamipath]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.kamipath]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1]"
+    ordering="NONE"
+    side="BOTH"
+[[dependencies.kamipath]]
+    modId="dragonminez"
+    mandatory=true
+    versionRange="[2.2.1,2.3)"
+    ordering="AFTER"
+    side="BOTH"

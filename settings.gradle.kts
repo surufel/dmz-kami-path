@@ -1,0 +1,14 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+        maven { name = "MinecraftForge"; url = uri("https://maven.minecraftforge.net/") }
+        maven { url = uri("https://maven.parchmentmc.org") }
+    }
+}
+
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
+}
+
+rootProject.name = "KamiPath"
