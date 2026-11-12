@@ -100,3 +100,4 @@ Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/ka
 - [ ] Pressing `.` shows "Right click opens the Kami menu: OFF"; right-clicking a player or using the staff no longer opens the menu and blocking works. Pressing `.` again turns it back on. The K key opens the menu either way, and the choice survives a restart.
 - [ ] The Kami Staff is a 3D wooden staff in the hand (first and third person), on the back and dropped on the ground; in the inventory and hotbar it still shows the old flat icon. Note any view where it sits wrong (too high, too big, turned).
 - [ ] The staff's tooltip shows the same attack damage and attack speed as the Power Pole, and it hits as hard.
+- [ ] At rank 2 and above, DragonMineZ's menu (V) has a seventh button at the bottom, drawn like the other six with the Kami Staff on it; it lights up when hovered and opens the Kami menu. The Kami menu shows the same row of buttons.
