@@ -71,3 +71,19 @@ Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/ka
 
 ## Dedicated server
 - [ ] `runServer` starts with no client-class errors; a client can join, use a power and make a Kami wish.
+
+## Round 2 changes (todo.md)
+
+- [ ] Create Weights can be used again after 3 s, Create Clothing after 30 s, Reunite after 3 Minecraft days (60 min); changing the values in `config/kamipath/kamipath-server.json` takes effect after a restart.
+- [ ] Create Clothing opens a grid with every DragonMineZ outfit; clicking one gives the whole set to you, or to the selected player.
+- [ ] As Kami, Ki Locate switches on and off from the menu with no timer, and the radar (dark box, grey grid, upper right) shows the Earth Dragon Balls and turns with you.
+- [ ] Below Kami, Ki Locate shows the pointer for the rank's duration and then goes on cooldown (`kiLocate.ranks`).
+- [ ] With `kiLocate.kamiCooldownEnabled: true`, the Kami has to wait `kamiCooldownSeconds` before switching it on again.
+- [ ] Chat reads `<Name, Kami-sama> message`; the same title shows above the head (seen from a second client) and in the player list, in light green.
+- [ ] Right-clicking a player with an empty hand opens the Kami menu with that player selected; right-clicking with the Kami Staff opens it anywhere.
+- [ ] The Kami menu looks like DragonMineZ's own menus (side panels, player model, bottom buttons) and the K button switches to it.
+- [ ] As a Namekian, the Quest Tree lists "Kami Path" as its own saga; as any other race it is not listed.
+- [ ] Fights are winnable at level 3000 (about 3000 per attribute). Note which ones feel too easy or too hard.
+- [ ] A new Kami sees no Kami wishes at Shenron and gets one wish. Each "Wishes of ..." quest adds its group; "The Third Wish" side quest raises Shenron to three wishes.
+- [ ] When the Kami dies, the unlocked wishes and the third wish disappear again until they are revived.
+- [ ] `/kamipath wishes unlock|lock|list <player> [key]` changes and shows a player's unlocks (keys: life, land, soul, fortune, three_wishes).

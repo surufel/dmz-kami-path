@@ -86,4 +86,24 @@ class SeatRulesTest {
 		assertFalse(r.good());
 		assertEquals(55, r.suspendedAtGameTime());
 	}
+
+	@Test
+	void unlocksCountOnlyWhileTheirKamiIsAliveAndPure() {
+		java.util.UUID living = java.util.UUID.randomUUID();
+		java.util.UUID dead = java.util.UUID.randomUUID();
+		java.util.UUID stranger = java.util.UUID.randomUUID();
+		java.util.List<KamiRecord> kamis = java.util.List.of(
+				new KamiRecord(living, "Living", 0L, true, true, -1L),
+				new KamiRecord(dead, "Dead", 0L, false, true, -1L));
+		java.util.Map<java.util.UUID, java.util.Set<String>> unlocks = java.util.Map.of(
+				living, java.util.Set.of("life"), dead, java.util.Set.of("land"), stranger, java.util.Set.of("soul"));
+		assertEquals(java.util.Set.of("life"), SeatRules.activeUnlocks(kamis, unlocks));
+	}
+
+	@Test
+	void suspendedKamiLendsNoUnlocks() {
+		java.util.UUID id = java.util.UUID.randomUUID();
+		java.util.List<KamiRecord> kamis = java.util.List.of(new KamiRecord(id, "K", 0L, true, true, 500L));
+		assertTrue(SeatRules.activeUnlocks(kamis, java.util.Map.of(id, java.util.Set.of("life"))).isEmpty());
+	}
 }

@@ -22,6 +22,8 @@ public final class KamiSeatData extends SavedData {
 	/** Offline player -> alignment group the queued revive is limited to. */
 	private final Map<UUID, String> pendingRevives = new HashMap<>();
 	private final Map<UUID, String> knownPlayers = new HashMap<>();
+	/** Player -> wish unlock keys they earned through quests. Kept when the title is lost. */
+	private final Map<UUID, Set<String>> wishUnlocks = new HashMap<>();
 
 	public static KamiSeatData get(MinecraftServer server) {
 		return server.overworld().getDataStorage().computeIfAbsent(KamiSeatData::load, KamiSeatData::new, NAME);
@@ -71,6 +73,30 @@ public final class KamiSeatData extends SavedData {
 		return group;
 	}
 
+	public Map<UUID, Set<String>> wishUnlocks() {
+		Map<UUID, Set<String>> copy = new HashMap<>();
+		wishUnlocks.forEach((uuid, keys) -> copy.put(uuid, Set.copyOf(keys)));
+		return copy;
+	}
+
+	public Set<String> unlocksOf(UUID uuid) {
+		return Set.copyOf(wishUnlocks.getOrDefault(uuid, Set.of()));
+	}
+
+	/** @return false if the player already had this unlock. */
+	public boolean addUnlock(UUID uuid, String key) {
+		boolean added = wishUnlocks.computeIfAbsent(uuid, id -> new java.util.TreeSet<>()).add(key);
+		if (added) setDirty();
+		return added;
+	}
+
+	public boolean removeUnlock(UUID uuid, String key) {
+		Set<String> keys = wishUnlocks.get(uuid);
+		boolean removed = keys != null && keys.remove(key);
+		if (removed) setDirty();
+		return removed;
+	}
+
 	public Map<UUID, String> knownPlayers() {
 		return Map.copyOf(knownPlayers);
 	}
@@ -97,6 +123,15 @@ public final class KamiSeatData extends SavedData {
 		for (int i = 0; i < known.size(); i++) {
 			CompoundTag p = known.getCompound(i);
 			if (p.hasUUID("Id")) data.knownPlayers.put(p.getUUID("Id"), p.getString("Name"));
+		}
+		ListTag unlocks = tag.getList("WishUnlocks", Tag.TAG_COMPOUND);
+		for (int i = 0; i < unlocks.size(); i++) {
+			CompoundTag u = unlocks.getCompound(i);
+			if (!u.hasUUID("Id")) continue;
+			Set<String> keys = new java.util.TreeSet<>();
+			ListTag keyList = u.getList("Keys", Tag.TAG_STRING);
+			for (int k = 0; k < keyList.size(); k++) keys.add(keyList.getString(k));
+			data.wishUnlocks.put(u.getUUID("Id"), keys);
 		}
 		return data;
 	}
@@ -131,6 +166,16 @@ public final class KamiSeatData extends SavedData {
 			known.add(p);
 		});
 		tag.put("KnownPlayers", known);
+		ListTag unlocks = new ListTag();
+		wishUnlocks.forEach((uuid, keys) -> {
+			CompoundTag u = new CompoundTag();
+			u.putUUID("Id", uuid);
+			ListTag keyList = new ListTag();
+			for (String key : keys) keyList.add(net.minecraft.nbt.StringTag.valueOf(key));
+			u.put("Keys", keyList);
+			unlocks.add(u);
+		});
+		tag.put("WishUnlocks", unlocks);
 		return tag;
 	}
 }

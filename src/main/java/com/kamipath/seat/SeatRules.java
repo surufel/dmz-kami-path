@@ -1,6 +1,9 @@
 package com.kamipath.seat;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 
 import com.kamipath.config.SeatMode;
@@ -33,5 +36,19 @@ public final class SeatRules {
 		}
 		if (goodNow) return GraceOutcome.RESTORE;
 		return gameTime - record.suspendedAtGameTime() >= graceTicks ? GraceOutcome.STRIP : GraceOutcome.NONE;
+	}
+
+	/**
+	 * The wish unlocks in force for the world: everything earned by a living, pure, unsuspended Kami.
+	 * A Kami who is dead or suspended lends nothing, so with no such Kami the result is empty.
+	 */
+	public static Set<String> activeUnlocks(List<KamiRecord> kamis, Map<UUID, Set<String>> unlocksByPlayer) {
+		Set<String> active = new TreeSet<>();
+		for (KamiRecord kami : kamis) {
+			if (kami.alive() && kami.good() && !kami.suspended()) {
+				active.addAll(unlocksByPlayer.getOrDefault(kami.uuid(), Set.of()));
+			}
+		}
+		return active;
 	}
 }

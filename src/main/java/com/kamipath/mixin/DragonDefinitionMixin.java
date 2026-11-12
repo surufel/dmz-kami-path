@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Shenron grants 3 wishes while a living, pure Kami holds the seat. */
+/** Shenron grants 3 wishes while a living, pure Kami who has earned the third wish holds the seat. */
 @Mixin(value = DragonDefinition.class, remap = false)
 public abstract class DragonDefinitionMixin {
 	@Shadow(remap = false)
@@ -20,7 +20,7 @@ public abstract class DragonDefinitionMixin {
 	private void kamipath$wishCount(CallbackInfoReturnable<Integer> cir) {
 		MixinHealth.markApplied(MixinHealth.WISH_COUNT);
 		int base = cir.getReturnValue();
-		int upgraded = KamiWishGate.wishCount(getId(), base, KamiWorldFlags.upgradeActive());
+		int upgraded = KamiWishGate.wishCount(getId(), base, KamiWorldFlags.threeWishes());
 		if (upgraded != base) cir.setReturnValue(upgraded);
 	}
 }

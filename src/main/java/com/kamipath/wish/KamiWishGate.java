@@ -7,14 +7,21 @@ package com.kamipath.wish;
 public final class KamiWishGate {
 	public static final String SHENRON = "shenron";
 	public static final int KAMI_WISH_COUNT = 3;
+	/** Unlock key of the side quest that raises Shenron to three wishes. */
+	public static final String THREE_WISHES = "three_wishes";
 
 	private static volatile int kamiStartIndex = -1;
 
 	private KamiWishGate() {
 	}
 
-	public static int wishCount(String dragonId, int base, boolean upgradeActive) {
-		return upgradeActive && SHENRON.equals(dragonId) ? Math.max(base, KAMI_WISH_COUNT) : base;
+	public static int wishCount(String dragonId, int base, boolean threeWishesUnlocked) {
+		return threeWishesUnlocked && SHENRON.equals(dragonId) ? Math.max(base, KAMI_WISH_COUNT) : base;
+	}
+
+	/** A wish with no unlock key is always available; otherwise its key must be in force. */
+	public static boolean isUnlocked(String unlockKey, java.util.Set<String> activeUnlocks) {
+		return unlockKey == null || unlockKey.isBlank() || activeUnlocks.contains(unlockKey);
 	}
 
 	/** A negative start index means "no Kami wishes loaded": nothing is gated. */

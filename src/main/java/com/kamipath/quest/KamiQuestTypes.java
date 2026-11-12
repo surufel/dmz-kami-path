@@ -23,5 +23,9 @@ public final class KamiQuestTypes {
 		QuestRewardRegistry.register(KamiStageReward.TYPE,
 				json -> new KamiStageReward(json.has("rank") ? json.get("rank").getAsInt() : 0),
 				(reward, out) -> out.addProperty("rank", ((KamiStageReward) reward).getRank()));
+
+		QuestRewardRegistry.register(KamiWishUnlockReward.TYPE,
+				json -> new KamiWishUnlockReward(json.has("key") ? json.get("key").getAsString() : ""),
+				(reward, out) -> out.addProperty("key", ((KamiWishUnlockReward) reward).getKey()));
 	}
 }

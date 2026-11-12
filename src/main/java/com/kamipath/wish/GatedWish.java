@@ -14,22 +14,28 @@ import net.minecraft.server.level.ServerPlayer;
 public final class GatedWish extends Wish {
 	public static final String TYPE = "kamipath:gated";
 	private final Wish inner;
+	private final String unlock;
 
-	public GatedWish(Wish inner) {
+	public GatedWish(Wish inner, String unlock) {
 		super(inner.getName(), inner.getDescription(), TYPE);
 		this.inner = inner;
+		this.unlock = unlock;
 		setRepeatable(inner.isRepeatable());
+	}
+
+	public String getUnlock() {
+		return unlock;
 	}
 
 	@Override
 	public void grant(ServerPlayer player) {
-		if (inner == null || KamiWish.refuse(player)) return;
+		if (inner == null || KamiWish.refuse(player, unlock)) return;
 		inner.grant(player);
 	}
 
 	@Override
 	public void grant(ServerPlayer wisher, List<ServerPlayer> targets) {
-		if (inner == null || KamiWish.refuse(wisher)) return;
+		if (inner == null || KamiWish.refuse(wisher, unlock)) return;
 		inner.grant(wisher, targets);
 	}
 

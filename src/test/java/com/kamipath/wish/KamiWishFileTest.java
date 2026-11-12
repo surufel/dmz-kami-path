@@ -75,4 +75,32 @@ class KamiWishFileTest {
 		assertFalse(wishes.stream().anyMatch(w -> w.get("name").getAsString().equals("wish.kamipath.darkness.name")));
 		assertTrue(wishes.stream().anyMatch(w -> w.get("name").getAsString().equals("wish.kamipath.purify.name")));
 	}
+
+	@Test
+	void everyDefaultWishIsEarnedThroughAQuest() {
+		for (JsonObject wish : KamiWishFile.load(world)) {
+			assertTrue(wish.has("unlock"), wish.get("name") + " must name the quest reward that unlocks it");
+			assertTrue(List.of("life", "land", "soul", "fortune").contains(wish.get("unlock").getAsString()));
+		}
+	}
+
+	@Test
+	void untouchedOldDefaultIsReplacedByTheCurrentOne() throws IOException {
+		Files.createDirectories(file().getParent());
+		try (java.io.InputStream in = KamiWishFile.class.getResourceAsStream("/data/kamipath/default_wishes/shenron_1.0.0.json")) {
+			Files.copy(in, file());
+		}
+		List<JsonObject> wishes = KamiWishFile.load(world);
+		assertTrue(wishes.stream().allMatch(w -> w.has("unlock")));
+		assertTrue(Files.exists(world.resolve("kamipath").resolve("oldBackup").resolve("wishes").resolve("shenron-1.0.0.json")));
+	}
+
+	@Test
+	void editedOldFileIsKept() throws IOException {
+		Files.createDirectories(file().getParent());
+		Files.writeString(file(), "[{\"name\": \"mine\", \"description\": \"d\", \"type\": \"tps\", \"amount\": 5}]");
+		byte[] before = Files.readAllBytes(file());
+		KamiWishFile.load(world);
+		assertArrayEquals(before, Files.readAllBytes(file()));
+	}
 }

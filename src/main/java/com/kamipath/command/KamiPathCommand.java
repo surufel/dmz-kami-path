@@ -8,6 +8,7 @@ import com.kamipath.seat.KamiSeatData;
 import com.kamipath.seat.KamiSeatService;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
@@ -43,6 +44,18 @@ public final class KamiPathCommand {
 				.then(Commands.literal("revoke")
 						.then(Commands.argument("player", EntityArgument.player())
 								.executes(KamiPathCommand::revoke)))
+				.then(Commands.literal("wishes")
+						.then(Commands.literal("unlock")
+								.then(Commands.argument("player", EntityArgument.player())
+										.then(Commands.argument("key", StringArgumentType.word())
+												.executes(ctx -> setUnlock(ctx, true)))))
+						.then(Commands.literal("lock")
+								.then(Commands.argument("player", EntityArgument.player())
+										.then(Commands.argument("key", StringArgumentType.word())
+												.executes(ctx -> setUnlock(ctx, false)))))
+						.then(Commands.literal("list")
+								.then(Commands.argument("player", EntityArgument.player())
+										.executes(KamiPathCommand::listUnlocks))))
 				.then(Commands.literal("seat")
 						.then(Commands.literal("clear").executes(KamiPathCommand::clearSeat))
 						.then(Commands.literal("info").executes(KamiPathCommand::seatInfo))));
@@ -78,6 +91,26 @@ public final class KamiPathCommand {
 		KamiSeatService.strip(server, player.getUUID(), "message.kamipath.stripped.admin");
 		ctx.getSource().sendSuccess(() -> Component.translatable("commands.kamipath.revoke", player.getDisplayName()), true);
 		return 1;
+	}
+
+	private static int setUnlock(CommandContext<CommandSourceStack> ctx, boolean unlock) throws CommandSyntaxException {
+		ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
+		String key = StringArgumentType.getString(ctx, "key");
+		MinecraftServer server = ctx.getSource().getServer();
+		KamiSeatData data = KamiSeatData.get(server);
+		boolean changed = unlock ? data.addUnlock(player.getUUID(), key) : data.removeUnlock(player.getUUID(), key);
+		if (changed) KamiSeatService.broadcastWorldState(server);
+		ctx.getSource().sendSuccess(() -> Component.translatable(
+				unlock ? "commands.kamipath.wishes.unlocked" : "commands.kamipath.wishes.locked", key, player.getDisplayName()), true);
+		return changed ? 1 : 0;
+	}
+
+	private static int listUnlocks(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+		ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
+		var keys = new java.util.TreeSet<>(KamiSeatData.get(ctx.getSource().getServer()).unlocksOf(player.getUUID()));
+		ctx.getSource().sendSuccess(() -> Component.translatable("commands.kamipath.wishes.list", player.getDisplayName(),
+				keys.isEmpty() ? "-" : String.join(", ", keys)), false);
+		return keys.size();
 	}
 
 	private static int clearSeat(CommandContext<CommandSourceStack> ctx) {

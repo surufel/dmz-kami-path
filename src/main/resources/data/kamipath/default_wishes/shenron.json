@@ -3,85 +3,100 @@
     "name": "wish.kamipath.revive_good.name",
     "description": "wish.kamipath.revive_good.desc",
     "type": "kamipath:revive_all",
-    "alignment": "good_neutral"
+    "alignment": "good_neutral",
+    "unlock": "life"
   },
   {
     "name": "wish.kamipath.revive_evil.name",
     "description": "wish.kamipath.revive_evil.desc",
     "type": "kamipath:revive_all",
-    "alignment": "evil"
+    "alignment": "evil",
+    "unlock": "life"
   },
   {
     "name": "wish.kamipath.divine_boon.name",
     "description": "wish.kamipath.divine_boon.desc",
-    "type": "kamipath:divine_boon"
+    "type": "kamipath:divine_boon",
+    "unlock": "fortune"
   },
   {
     "name": "wish.kamipath.restore_earth.name",
     "description": "wish.kamipath.restore_earth.desc",
-    "type": "kamipath:restore_earth"
+    "type": "kamipath:restore_earth",
+    "unlock": "land"
   },
   {
     "name": "wish.kamipath.harvest.name",
     "description": "wish.kamipath.harvest.desc",
-    "type": "kamipath:harvest"
+    "type": "kamipath:harvest",
+    "unlock": "land"
   },
   {
     "name": "wish.kamipath.fresh_start.name",
     "description": "wish.kamipath.fresh_start.desc",
-    "type": "kamipath:fresh_start"
+    "type": "kamipath:fresh_start",
+    "unlock": "land"
   },
   {
     "name": "wish.kamipath.restore_technique.name",
     "description": "wish.kamipath.restore_technique.desc",
-    "type": "kamipath:restore_technique"
+    "type": "kamipath:restore_technique",
+    "unlock": "soul"
   },
   {
     "name": "wish.kamipath.safe_passage.name",
     "description": "wish.kamipath.safe_passage.desc",
-    "type": "kamipath:safe_passage"
+    "type": "kamipath:safe_passage",
+    "unlock": "fortune"
   },
   {
     "name": "wish.kamipath.purify.name",
     "description": "wish.kamipath.purify.desc",
     "type": "kamipath:alignment_set",
-    "value": 100
+    "value": 100,
+    "unlock": "soul"
   },
   {
     "name": "wish.kamipath.balance.name",
     "description": "wish.kamipath.balance.desc",
     "type": "kamipath:alignment_set",
-    "value": 50
+    "value": 50,
+    "unlock": "soul"
   },
   {
     "name": "wish.kamipath.darkness.name",
     "description": "wish.kamipath.darkness.desc",
     "type": "kamipath:alignment_set",
     "value": 0,
-    "enabled": false
+    "enabled": false,
+    "unlock": "soul"
   },
   {
     "name": "wish.kamipath.race_change.name",
     "description": "wish.kamipath.race_change.desc",
-    "type": "kamipath:race_change"
+    "type": "kamipath:race_change",
+    "unlock": "soul"
   },
   {
     "name": "wish.kamipath.great_tps.name",
     "description": "wish.kamipath.great_tps.desc",
     "type": "tps",
-    "amount": 5000000
+    "amount": 5000000,
+    "unlock": "fortune"
   },
   {
     "name": "wish.kamipath.great_attributes.name",
     "description": "wish.kamipath.great_attributes.desc",
     "type": "attributes",
-    "amount": 300
+    "amount": 300,
+    "unlock": "fortune"
   },
   {
     "name": "wish.kamipath.senzu_harvest.name",
     "description": "wish.kamipath.senzu_harvest.desc",
     "type": "item",
     "itemId": "dragonminez:senzu_bean",
-    "count": 32
+    "count": 32,
+    "unlock": "fortune"
   }
 ]

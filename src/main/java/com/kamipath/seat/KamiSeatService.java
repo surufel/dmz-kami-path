@@ -14,6 +14,7 @@ import com.kamipath.network.s2c.SuccessionOfferS2C;
 import com.kamipath.rank.KamiCapability;
 import com.kamipath.rank.RankRules;
 import com.kamipath.wish.KamiWishGate;
+import com.kamipath.wish.KamiWishLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -182,6 +183,7 @@ public final class KamiSeatService {
 
 	public static void broadcastWorldState(MinecraftServer server) {
 		KamiWorldFlags.update(server);
+		KamiWishLoader.refreshIfUnlocksChanged(server);
 		KamiNetwork.sendAll(worldState(server));
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) KamiCapability.sync(player);
 	}
@@ -192,7 +194,7 @@ public final class KamiSeatService {
 
 	private static KamiWorldStateS2C worldState(MinecraftServer server) {
 		List<KamiRecord> kamis = KamiSeatData.get(server).kamis();
-		return new KamiWorldStateS2C(SeatRules.upgradeActive(kamis),
+		return new KamiWorldStateS2C(SeatRules.upgradeActive(kamis), KamiWorldFlags.threeWishes(),
 				SeatRules.ballsInert(kamis, KamiConfig.get().getInertBallsWhenKamiDead()),
 				KamiWishGate.kamiStartIndex(), KamiConfig.get().getSuccessionAcceptSeconds(),
 				CreateClothingPower.availableSets());

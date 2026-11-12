@@ -1,0 +1,53 @@
+{
+  "id": 15,
+  "title": "kamipath.quest.kami_wishes_soul.name",
+  "description": "kamipath.quest.kami_wishes_soul.desc",
+  "type": "SAGA",
+  "category": "saga_kami_path",
+  "parallel_objectives": false,
+  "party_scaling": false,
+  "secret": false,
+  "claim_mode": "TREE_OR_NPC",
+  "quest_giver": "dende",
+  "turn_in": "dende",
+  "prerequisites": {
+    "operator": "AND",
+    "conditions": [
+      {
+        "type": "SAGA_QUEST",
+        "sagaId": "kami_path",
+        "questId": 14
+      },
+      {
+        "type": "RACE",
+        "race": "namekian"
+      },
+      {
+        "type": "ALIGNMENT",
+        "min": 61
+      },
+      {
+        "type": "LEVEL",
+        "minLevel": 5000
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "type": "SPAR",
+      "entity": "dragonminez:saga_garlick_jr_transformed",
+      "count": 1,
+      "spawn": "QUEST",
+      "count_mode": "QUEST_SPAWNED_ONLY",
+      "health": 180000,
+      "meleeDamage": 2400.0,
+      "kiDamage": 2100.0
+    }
+  ],
+  "rewards": [
+    {
+      "type": "KAMI_WISH_UNLOCK",
+      "key": "soul"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.dragonminez.common.network.NetworkHandler;
 import com.dragonminez.common.network.S2C.SyncWishesS2C;
@@ -11,10 +12,12 @@ import com.dragonminez.common.util.gson.GsonUtils;
 import com.dragonminez.common.util.gson.WishTypeAdapterFactory;
 import com.dragonminez.common.wish.DragonWishRegistry;
 import com.dragonminez.common.wish.Wish;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.kamipath.KamiPath;
 import com.kamipath.hook.MixinHealth;
 import com.kamipath.seat.KamiSeatService;
+import com.kamipath.seat.KamiWorldFlags;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
@@ -25,6 +28,7 @@ import net.minecraft.world.level.storage.LevelResource;
  */
 public final class KamiWishLoader {
 	private static volatile boolean appendedSinceServerStart;
+	private static volatile Set<String> appliedUnlocks = Set.of();
 
 	private KamiWishLoader() {
 	}
@@ -40,8 +44,15 @@ public final class KamiWishLoader {
 		if (!appendedSinceServerStart) append(server);
 	}
 
+	/** Rebuilds Shenron's list when the wish unlocks in force changed (a quest reward, a Kami dying...). */
+	public static void refreshIfUnlocksChanged(MinecraftServer server) {
+		if (!appendedSinceServerStart || appliedUnlocks.equals(KamiWorldFlags.activeUnlocks())) return;
+		append(server);
+	}
+
 	public static void reset() {
 		appendedSinceServerStart = false;
+		appliedUnlocks = Set.of();
 		KamiWishGate.setKamiStartIndex(-1);
 	}
 
@@ -49,12 +60,19 @@ public final class KamiWishLoader {
 		if (server == null) return;
 		try {
 			appendedSinceServerStart = true;
+			KamiWorldFlags.update(server);
+			Set<String> unlocks = KamiWorldFlags.activeUnlocks();
+			appliedUnlocks = unlocks;
 			Map<String, List<Wish>> all = new LinkedHashMap<>(DragonWishRegistry.getServerWishes());
 			List<Wish> base = new ArrayList<>();
 			for (Wish wish : all.getOrDefault(KamiWishGate.SHENRON, List.of())) {
 				if (!(wish instanceof KamiWish) && !(wish instanceof GatedWish)) base.add(wish);
 			}
-			List<Wish> kami = parse(server);
+			// Only the wishes the Kami has earned are listed, so list positions always match on both sides.
+			List<Wish> kami = new ArrayList<>();
+			for (Wish wish : parse(server)) {
+				if (KamiWishGate.isUnlocked(unlockOf(wish), unlocks)) kami.add(wish);
+			}
 			KamiWishGate.setKamiStartIndex(kami.isEmpty() ? -1 : base.size());
 			List<Wish> merged = new ArrayList<>(base);
 			merged.addAll(kami);
@@ -72,6 +90,12 @@ public final class KamiWishLoader {
 		}
 	}
 
+	private static String unlockOf(Wish wish) {
+		if (wish instanceof KamiWish kamiWish) return kamiWish.getUnlock();
+		if (wish instanceof GatedWish gated) return gated.getUnlock();
+		return null;
+	}
+
 	private static List<Wish> parse(MinecraftServer server) {
 		List<Wish> wishes = new ArrayList<>();
 		// Addon wish types only work when DMZ's type lookup hook is in place (needed for client sync too).
@@ -85,12 +109,19 @@ public final class KamiWishLoader {
 		for (JsonObject entry : KamiWishFile.load(server.getWorldPath(LevelResource.ROOT))) {
 			String type = entry.get("type").getAsString();
 			try {
+				boolean addon = type.startsWith(KamiWishTypes.PREFIX);
+				// Addon types read "unlock" themselves; for DMZ's own types it is taken off before parsing.
+				String unlock = null;
+				if (!addon && entry.has("unlock")) {
+					JsonElement key = entry.remove("unlock");
+					if (key.isJsonPrimitive()) unlock = key.getAsString();
+				}
 				Wish parsed = GsonUtils.GSON.fromJson(entry, Wish.class);
 				if (parsed == null || parsed.getName() == null || parsed.getDescription() == null) {
 					KamiPath.LOGGER.warn("Kami Path: wish of type '{}' skipped: it needs 'name' and 'description'", type);
 					continue;
 				}
-				wishes.add(type.startsWith(KamiWishTypes.PREFIX) ? parsed : new GatedWish(parsed));
+				wishes.add(addon ? parsed : new GatedWish(parsed, unlock));
 			} catch (RuntimeException e) {
 				KamiPath.LOGGER.warn("Kami Path: wish of type '{}' in kamipath/wishes/shenron.json skipped: {}", type, e.toString());
 			}

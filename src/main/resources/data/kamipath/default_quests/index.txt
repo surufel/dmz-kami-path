@@ -11,3 +11,8 @@ quests/saga_kami_path/09_steward_of_the_dragon.json
 quests/saga_kami_path/10_guardian_of_the_lookout.json
 quests/saga_kami_path/11_counsel.json
 quests/saga_kami_path/12_ascension.json
+quests/saga_kami_path/13_wishes_of_life.json
+quests/saga_kami_path/14_wishes_of_the_land.json
+quests/saga_kami_path/15_wishes_of_the_soul.json
+quests/saga_kami_path/16_wishes_of_fortune.json
+sidequests/kami_saga/kami_third_wish.json

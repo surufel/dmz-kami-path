@@ -37,4 +37,16 @@ class KamiWishGateTest {
 		KamiWishGate.setKamiStartIndex(-1);
 		assertTrue(KamiWishGate.isAllowed(200, KamiWishGate.kamiStartIndex(), false));
 	}
+
+	@Test
+	void wishWithoutAKeyIsAlwaysUnlocked() {
+		assertTrue(KamiWishGate.isUnlocked(null, java.util.Set.of()));
+		assertTrue(KamiWishGate.isUnlocked(" ", java.util.Set.of()));
+	}
+
+	@Test
+	void keyedWishNeedsItsKeyInForce() {
+		assertFalse(KamiWishGate.isUnlocked("life", java.util.Set.of("land")));
+		assertTrue(KamiWishGate.isUnlocked("life", java.util.Set.of("land", "life")));
+	}
 }
