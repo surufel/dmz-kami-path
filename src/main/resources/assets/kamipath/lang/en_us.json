@@ -1,7 +1,7 @@
 {
   "itemGroup.kamipath": "Kami Path",
   "item.kamipath.kami_staff": "Kami's Staff",
-  "item.kamipath.kami_staff.tooltip": "The Guardian's cane. A keepsake of the path - it holds no power of its own.",
+  "item.kamipath.kami_staff.tooltip": "The Guardian's cane. It strikes as hard as the Power Pole, but no Kami power depends on it.",
   "item.kamipath.kami_staff.tooltip.menu": "Right-click to open the Kami menu (the toggle key switches this off).",
   "effect.kamipath.divine_boon": "Divine Boon",
 
