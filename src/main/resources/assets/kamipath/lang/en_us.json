@@ -65,7 +65,6 @@
   "wishgroup.kamipath.soul": "Wishes of the Soul",
   "wishgroup.kamipath.fortune": "Wishes of Fortune",
   "wishgroup.kamipath.three_wishes": "three wishes per summoning",
-  "message.kamipath.wish_unlocked": "You have learned: %s. While you live as Kami, Shenron offers it to all.",
   "wish.kamipath.locked": "The Kami has not yet learned to grant this wish.",
   "commands.kamipath.wishes.unlocked": "Unlocked '%s' for %s",
   "commands.kamipath.wishes.locked": "Locked '%s' for %s",
@@ -74,7 +73,6 @@
   "quest.kamipath.sense_ki": "Defeat %s hostile creatures while blinded (Overworld)",
   "quest.kamipath.reward.stage": "Kami Path rank: %s",
 
-  "message.kamipath.rank_up": "Your standing on the Kami Path has risen: %s",
   "message.kamipath.new_kami": "%s has ascended as Kami, Guardian of Earth!",
   "message.kamipath.seat_taken": "The Guardian's seat is taken. You remain a Guardian Candidate - open the Kami menu to claim the seat when it is free, or receive it from the reigning Kami.",
   "message.kamipath.suspended": "Your heart has darkened. Your powers as Kami are sealed; return to a GOOD alignment within %s in-game day(s) or lose the title.",

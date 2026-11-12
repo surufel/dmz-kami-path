@@ -61,8 +61,8 @@ public final class RestoreEarthWish extends KamiWish {
 				}
 			}
 		}
-		player.server.getPlayerList().broadcastSystemMessage(
-				Component.translatable("wish.kamipath.restore_earth.done").withStyle(ChatFormatting.GOLD), false);
+		// Only the wisher is told: wishes are not announced to the server.
+		player.sendSystemMessage(Component.translatable("wish.kamipath.restore_earth.done").withStyle(ChatFormatting.GOLD));
 	}
 
 	private static void regrowGround(ServerLevel level, BlockPos ground, RandomSource random) {

@@ -47,6 +47,7 @@ public final class ReviveAllWish extends KamiWish {
 		String key = AlignmentRules.GROUP_EVIL.equals(group) ? "wish.kamipath.revive_all.done.evil"
 				: AlignmentRules.GROUP_GOOD_NEUTRAL.equals(group) ? "wish.kamipath.revive_all.done.good_neutral"
 				: "wish.kamipath.revive_all.done";
-		server.getPlayerList().broadcastSystemMessage(Component.translatable(key, revived).withStyle(ChatFormatting.GOLD), false);
+		// Only the wisher is told (each revived player gets their own line): wishes are not announced.
+		player.sendSystemMessage(Component.translatable(key, revived).withStyle(ChatFormatting.GOLD));
 	}
 }

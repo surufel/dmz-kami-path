@@ -33,9 +33,8 @@ public final class KamiStageReward extends QuestReward {
 			return;
 		}
 		KamiCapability.get(player).ifPresent(data -> data.setRank(rank));
+		// No chat line for a rank: only the ascension of a new Kami is announced.
 		KamiCapability.sync(player);
-		player.sendSystemMessage(Component.translatable("message.kamipath.rank_up",
-				Component.translatable("rank.kamipath." + rank)).withStyle(ChatFormatting.GREEN));
 	}
 
 	@Override
