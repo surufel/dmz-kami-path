@@ -68,6 +68,7 @@
   "commands.kamipath.seat.state": "Shenron upgrade active: %s, Earth Dragon Balls inert: %s",
 
   "power.kamipath.ki_locate": "Ki Locate",
+  "power.kamipath.ki_locate.off": "Ki Locate switched off.",
   "power.kamipath.heal_others": "Heal Others",
   "power.kamipath.create_weights": "Create Weights",
   "power.kamipath.create_clothing": "Create Clothing",
@@ -116,6 +117,10 @@
   "gui.kamipath.weight.turtle_shell": "Turtle Shell",
   "gui.kamipath.weight.workout_weights": "Workout",
   "gui.kamipath.ki_locate": "%s Dragon Ball: %s (%ss)",
+  "gui.kamipath.radar.nearest": "Nearest: %s m",
+  "gui.kamipath.radar.none": "No Dragon Balls",
+  "gui.kamipath.menu.toggle_on": "%s: ON",
+  "gui.kamipath.menu.toggle_off": "%s: OFF",
   "gui.kamipath.ki_locate.band.near": "very near",
   "gui.kamipath.ki_locate.band.close": "close",
   "gui.kamipath.ki_locate.band.far": "far",

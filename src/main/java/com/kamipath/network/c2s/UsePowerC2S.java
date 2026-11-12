@@ -52,6 +52,10 @@ public record UsePowerC2S(String powerId, Optional<UUID> target, String arg, int
 		KamiPower power = PowerRegistry.get(powerId);
 		KamiPlayerData data = KamiCapability.get(player).orElse(null);
 		if (power == null || data == null) return;
+		if (power.switchOff(player)) {
+			KamiCapability.sync(player);
+			return;
+		}
 
 		KamiServerConfig.PowerConfig config = power.config(KamiConfig.get());
 		long now = System.currentTimeMillis();
@@ -83,7 +87,7 @@ public record UsePowerC2S(String powerId, Optional<UUID> target, String arg, int
 			fail(player, failure);
 			return;
 		}
-		data.setReadyAt(power.id(), CooldownRules.readyAt(now, config.getCooldownSeconds()));
+		data.setReadyAt(power.id(), CooldownRules.readyAt(now, power.cooldownSeconds(player, KamiConfig.get())));
 		KamiCapability.sync(player);
 		player.displayClientMessage(Component.translatable("power.kamipath.used",
 				Component.translatable("power.kamipath." + power.id())).withStyle(ChatFormatting.GREEN), true);

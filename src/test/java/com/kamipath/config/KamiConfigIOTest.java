@@ -97,4 +97,24 @@ class KamiConfigIOTest {
 		assertEquals(0L, config.getHealOthers().getCooldownSeconds());
 		assertEquals(16.0, config.getHealOthers().getRange(), 1e-9);
 	}
+
+	@Test
+	void kiLocateDefaultsToAFreeToggleForKamiAndTimedUseBelow() {
+		KamiServerConfig.KiLocateConfig locate = KamiConfigIO.load(dir).getKiLocate();
+		assertEquals(false, locate.isKamiCooldownEnabled());
+		assertEquals(0L, locate.getKamiCooldownSeconds());
+		assertEquals(60, locate.timingFor(2).durationSeconds());
+		assertEquals(600L, locate.timingFor(2).cooldownSeconds());
+		assertEquals(120, locate.timingFor(4).durationSeconds());
+	}
+
+	@Test
+	void kiLocateKamiCooldownAppliesOnlyWhenEnabled() throws IOException {
+		Files.writeString(file(), "{\"configVersion\": \"1.1.0\", \"kiLocate\": {\"kamiCooldownEnabled\": true,"
+				+ " \"kamiCooldownSeconds\": 45, \"ranks\": {\"3\": {\"durationSeconds\": 10, \"cooldownSeconds\": 20}}}}");
+		KamiServerConfig.KiLocateConfig locate = KamiConfigIO.load(dir).getKiLocate();
+		assertEquals(45L, locate.getKamiCooldownSeconds());
+		assertEquals(10, locate.timingFor(4).durationSeconds());
+		assertEquals(0, locate.timingFor(2).durationSeconds());
+	}
 }

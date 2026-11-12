@@ -7,6 +7,8 @@ public final class KamiClientConfig {
 	public static final ForgeConfigSpec SPEC;
 	public static final ForgeConfigSpec.IntValue HUD_X;
 	public static final ForgeConfigSpec.IntValue HUD_Y;
+	public static final ForgeConfigSpec.IntValue RADAR_MARGIN_X;
+	public static final ForgeConfigSpec.IntValue RADAR_MARGIN_Y;
 
 	static {
 		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -15,6 +17,10 @@ public final class KamiClientConfig {
 				.defineInRange("hudX", 0, -2000, 2000);
 		HUD_Y = builder.comment("Distance of the Ki Locate compass from the top of the screen, in pixels.")
 				.defineInRange("hudY", 28, 0, 2000);
+		RADAR_MARGIN_X = builder.comment("Distance of the Kami radar from the right edge of the screen, in pixels.")
+				.defineInRange("radarMarginX", 6, 0, 2000);
+		RADAR_MARGIN_Y = builder.comment("Distance of the Kami radar from the top of the screen, in pixels.")
+				.defineInRange("radarMarginY", 6, 0, 2000);
 		builder.pop();
 		SPEC = builder.build();
 	}

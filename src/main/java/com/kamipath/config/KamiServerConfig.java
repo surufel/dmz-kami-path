@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.kamipath.power.LocateRules;
+
 /**
  * Server config, stored as human-editable JSON in {@code config/kamipath/kamipath-server.json}.
  * Fields are nullable so a partial or hand-edited file still loads; getters supply defaults and clamp.
@@ -67,6 +69,79 @@ public final class KamiServerConfig {
 		}
 	}
 
+	/**
+	 * Ki Locate tuning. The Kami switches it on and off freely and sees a radar; lower ranks get a timed
+	 * pointer to the nearest ball, with a duration and cooldown per rank.
+	 */
+	public static final class KiLocateConfig {
+		/** The timing of one rank, as written in the file. */
+		public static final class Timing {
+			private Integer durationSeconds;
+			private Long cooldownSeconds;
+
+			public Timing() {
+			}
+
+			Timing(int durationSeconds, long cooldownSeconds) {
+				this.durationSeconds = durationSeconds;
+				this.cooldownSeconds = cooldownSeconds;
+			}
+		}
+
+		private Boolean kamiCooldownEnabled;
+		private Long kamiCooldownSeconds;
+		private Integer radarRange;
+		private Map<Integer, Timing> ranks;
+
+		public KiLocateConfig() {
+		}
+
+		static KiLocateConfig resolve(KiLocateConfig user) {
+			KiLocateConfig out = new KiLocateConfig();
+			KiLocateConfig in = user != null ? user : out;
+			out.kamiCooldownEnabled = in.kamiCooldownEnabled != null && in.kamiCooldownEnabled;
+			out.kamiCooldownSeconds = in.kamiCooldownSeconds != null ? Math.max(0L, in.kamiCooldownSeconds) : 60L;
+			out.radarRange = in.radarRange != null ? Math.max(16, Math.min(in.radarRange, 100000)) : 150;
+			Map<Integer, Timing> resolved = new LinkedHashMap<>();
+			if (in.ranks == null || in.ranks.isEmpty()) {
+				resolved.put(2, new Timing(60, 600));
+				resolved.put(3, new Timing(90, 450));
+				resolved.put(4, new Timing(120, 300));
+			} else {
+				in.ranks.forEach((rank, timing) -> {
+					if (rank == null || timing == null) return;
+					resolved.put(rank, new Timing(
+							timing.durationSeconds != null ? Math.max(1, Math.min(timing.durationSeconds, 86400)) : 60,
+							timing.cooldownSeconds != null ? Math.max(0L, timing.cooldownSeconds) : 600L));
+				});
+			}
+			out.ranks = resolved;
+			return out;
+		}
+
+		/** Whether the Kami has to wait between uses. Off by default: the Kami toggles freely. */
+		public boolean isKamiCooldownEnabled() {
+			return kamiCooldownEnabled;
+		}
+
+		/** The cooldown of the Kami in seconds; 0 when the cooldown is disabled. */
+		public long getKamiCooldownSeconds() {
+			return kamiCooldownEnabled ? kamiCooldownSeconds : 0L;
+		}
+
+		/** World distance, in blocks, shown at the edge of the radar. */
+		public int getRadarRange() {
+			return radarRange;
+		}
+
+		/** Duration and cooldown for a rank below Kami. */
+		public LocateRules.RankTiming timingFor(int rank) {
+			Map<Integer, LocateRules.RankTiming> timings = new LinkedHashMap<>();
+			ranks.forEach((r, t) -> timings.put(r, new LocateRules.RankTiming(t.durationSeconds, t.cooldownSeconds)));
+			return LocateRules.timingFor(rank, timings);
+		}
+	}
+
 	/** A Safe Passage destination: a DMZ structure and the advancement that proves the player found it. */
 	public static final class Passage {
 		private String structure;
@@ -89,7 +164,6 @@ public final class KamiServerConfig {
 		}
 	}
 
-	private static final PowerConfig DEF_KI_LOCATE = new PowerConfig(600, 0, 0, 60, 0);
 	private static final PowerConfig DEF_HEAL_OTHERS = new PowerConfig(120, 16, 25, 0, 8);
 	private static final PowerConfig DEF_CREATE_WEIGHTS = new PowerConfig(3, 8, 5, 0, 0);
 	private static final PowerConfig DEF_CREATE_CLOTHING = new PowerConfig(30, 8, 0, 0, 0);
@@ -103,7 +177,7 @@ public final class KamiServerConfig {
 	private Boolean inertBallsWhenKamiDead;
 	private Integer successionAcceptSeconds;
 
-	private PowerConfig kiLocate;
+	private KiLocateConfig kiLocate;
 	private PowerConfig healOthers;
 	private PowerConfig createWeights;
 	private PowerConfig createClothing;
@@ -132,10 +206,11 @@ public final class KamiServerConfig {
 	public KamiServerConfig upgradedFrom(String fromVersion) {
 		KamiServerConfig out = populated();
 		if (KamiConfigIO.isOlder(fromVersion, "1.1.0")) {
-			// 1.1.0: much shorter power cooldowns, and every DMZ outfit is allowed unless denied.
+			// 1.1.0: much shorter power cooldowns, Ki Locate has per-rank timing, and every DMZ outfit is allowed unless denied.
 			out.createWeights = DEF_CREATE_WEIGHTS;
 			out.createClothing = DEF_CREATE_CLOTHING;
 			out.reunite = DEF_REUNITE;
+			out.kiLocate = KiLocateConfig.resolve(null);
 			out.clothingDenyList = new ArrayList<>();
 		}
 		return out;
@@ -186,8 +261,8 @@ public final class KamiServerConfig {
 		return successionAcceptSeconds != null ? Math.max(5, successionAcceptSeconds) : 60;
 	}
 
-	public PowerConfig getKiLocate() {
-		return PowerConfig.resolve(kiLocate, DEF_KI_LOCATE);
+	public KiLocateConfig getKiLocate() {
+		return KiLocateConfig.resolve(kiLocate);
 	}
 
 	public PowerConfig getHealOthers() {

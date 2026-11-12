@@ -6,6 +6,7 @@ import com.kamipath.power.LocateRules;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.network.chat.Component;
@@ -91,19 +92,29 @@ public final class KamiClientEvents {
 		public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
 			ClientKamiState.set(0, false, false, 0, java.util.Map.of());
 			ClientKamiWorld.set(false, false, -1, 60, java.util.List.of());
-			ClientKiLocate.set(0, 0, 0, 0L);
+			ClientKiLocate.clear();
 			ClientSuccession.clear();
 		}
 	}
+
+	private static final int RADAR_SIZE = 82;
+	private static final int RADAR_RADIUS = 36;
+	private static final int RADAR_GRID_STEP = 10;
 
 	private static final IGuiOverlay KI_LOCATE = (gui, graphics, partialTick, screenWidth, screenHeight) -> {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
 		long now = System.currentTimeMillis();
 		if (player == null || mc.options.hideGui || !ClientKiLocate.active(now)) return;
-		double dx = ClientKiLocate.x() + 0.5 - player.getX();
-		double dy = ClientKiLocate.y() + 0.5 - player.getY();
-		double dz = ClientKiLocate.z() + 0.5 - player.getZ();
+		if (ClientKiLocate.radarOn(now)) {
+			renderRadar(graphics, mc, player, screenWidth);
+			return;
+		}
+		if (ClientKiLocate.balls().isEmpty()) return;
+		int[] ball = ClientKiLocate.balls().get(0);
+		double dx = ball[0] + 0.5 - player.getX();
+		double dy = ball[1] + 0.5 - player.getY();
+		double dz = ball[2] + 0.5 - player.getZ();
 		double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
 		float targetYaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
 		float relative = Mth.wrapDegrees(targetYaw - player.getYRot());
@@ -115,4 +126,52 @@ public final class KamiClientEvents {
 		int y = KamiClientConfig.HUD_Y.get();
 		graphics.drawCenteredString(mc.font, text, x, y, 0xFFE680);
 	};
+
+	/** The Kami radar: a dark box with a grey grid in the upper right corner, turning with the player. */
+	private static void renderRadar(GuiGraphics graphics, Minecraft mc, LocalPlayer player, int screenWidth) {
+		int left = screenWidth - RADAR_SIZE - KamiClientConfig.RADAR_MARGIN_X.get();
+		int top = KamiClientConfig.RADAR_MARGIN_Y.get();
+		int right = left + RADAR_SIZE;
+		int bottom = top + RADAR_SIZE;
+		int centerX = left + RADAR_SIZE / 2;
+		int centerY = top + RADAR_SIZE / 2;
+
+		graphics.fill(left, top, right, bottom, 0xD0101412);
+		for (int offset = RADAR_GRID_STEP; offset <= RADAR_SIZE / 2; offset += RADAR_GRID_STEP) {
+			graphics.fill(centerX - offset, top + 1, centerX - offset + 1, bottom - 1, 0xFF30363A);
+			graphics.fill(centerX + offset, top + 1, centerX + offset + 1, bottom - 1, 0xFF30363A);
+			graphics.fill(left + 1, centerY - offset, right - 1, centerY - offset + 1, 0xFF30363A);
+			graphics.fill(left + 1, centerY + offset, right - 1, centerY + offset + 1, 0xFF30363A);
+		}
+		graphics.fill(centerX, top + 1, centerX + 1, bottom - 1, 0xFF4A5258);
+		graphics.fill(left + 1, centerY, right - 1, centerY + 1, 0xFF4A5258);
+		graphics.renderOutline(left, top, RADAR_SIZE, RADAR_SIZE, 0xFF5A6268);
+
+		double nearest = Double.MAX_VALUE;
+		for (int[] ball : ClientKiLocate.balls()) {
+			double dx = ball[0] + 0.5 - player.getX();
+			double dz = ball[2] + 0.5 - player.getZ();
+			nearest = Math.min(nearest, Math.sqrt(dx * dx + dz * dz));
+			LocateRules.RadarDot dot = LocateRules.radarDot(dx, dz, player.getYRot(), ClientKiLocate.radarRange(), RADAR_RADIUS);
+			int x = centerX + dot.x();
+			int y = centerY + dot.y();
+			if (dot.inRange()) {
+				graphics.fill(x - 2, y - 2, x + 3, y + 3, 0xFF7A4A00);
+				graphics.fill(x - 1, y - 1, x + 2, y + 2, 0xFFFFB020);
+			} else {
+				graphics.fill(x - 1, y - 1, x + 2, y + 2, 0xFFB07A30);
+			}
+		}
+		// The Kami, at the centre.
+		graphics.fill(centerX - 1, centerY - 2, centerX + 2, centerY + 2, 0xFF7CFC7C);
+
+		Component label = nearest == Double.MAX_VALUE
+				? Component.translatable("gui.kamipath.radar.none")
+				: Component.translatable("gui.kamipath.radar.nearest", (int) Math.round(nearest));
+		graphics.pose().pushPose();
+		graphics.pose().translate(centerX, bottom + 3, 0);
+		graphics.pose().scale(0.75f, 0.75f, 1f);
+		graphics.drawCenteredString(mc.font, label, 0, 0, 0xFFE680);
+		graphics.pose().popPose();
+	}
 }

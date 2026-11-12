@@ -13,6 +13,7 @@ import com.kamipath.power.ClaimSeatPower;
 import com.kamipath.power.CreateClothingPower;
 import com.kamipath.power.CreateWeightsPower;
 import com.kamipath.power.KamiPower;
+import com.kamipath.power.KiLocatePower;
 import com.kamipath.power.PowerRegistry;
 import com.kamipath.rank.CooldownRules;
 import com.kamipath.rank.RankRules;
@@ -172,12 +173,16 @@ public final class KamiMenuScreen extends Screen {
 			} else if (power.requiresTitle() && !ClientKamiState.isKami()) {
 				button.active = false;
 				button.setMessage(Component.translatable("gui.kamipath.menu.locked", name, Component.translatable("rank.kamipath.5")));
+			} else if (power.id().equals(KiLocatePower.ID) && ClientKiLocate.radarOn(now)) {
+				button.active = true;
+				button.setMessage(Component.translatable("gui.kamipath.menu.toggle_on", name));
 			} else if (remaining > 0) {
 				button.active = false;
 				button.setMessage(Component.translatable("gui.kamipath.menu.cooldown", name, formatTime(remaining)));
 			} else {
 				button.active = !ClientKamiState.suspended();
-				button.setMessage(name);
+				button.setMessage(power.id().equals(KiLocatePower.ID) && ClientKamiState.isKami()
+						? Component.translatable("gui.kamipath.menu.toggle_off", name) : name);
 			}
 		}
 	}

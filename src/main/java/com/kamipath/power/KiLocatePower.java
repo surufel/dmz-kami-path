@@ -1,19 +1,18 @@
 package com.kamipath.power;
 
-import java.util.List;
-import java.util.Optional;
-
-import com.dragonminez.server.world.data.DragonBallSavedData;
 import com.kamipath.config.KamiConfig;
 import com.kamipath.config.KamiServerConfig;
-import com.kamipath.network.KamiNetwork;
-import com.kamipath.network.s2c.KiLocateS2C;
-import net.minecraft.core.BlockPos;
+import com.kamipath.rank.KamiCapability;
+import com.kamipath.seat.KamiSeatService;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
-/** Senses the nearest Earth Dragon Ball without a radar and points the HUD at it for a while. */
+/**
+ * Senses Earth's Dragon Balls without a radar. The Kami switches it on and off and sees every ball on a
+ * radar; lower ranks get a pointer to the nearest ball for a while, then wait out a cooldown.
+ */
 public final class KiLocatePower implements KamiPower {
 	public static final String ID = "ki_locate";
 	public static final String EARTH_SET = "earth";
@@ -35,7 +34,22 @@ public final class KiLocatePower implements KamiPower {
 
 	@Override
 	public KamiServerConfig.PowerConfig config(KamiServerConfig config) {
-		return config.getKiLocate();
+		return KamiServerConfig.PowerConfig.none();
+	}
+
+	@Override
+	public long cooldownSeconds(ServerPlayer user, KamiServerConfig config) {
+		KamiServerConfig.KiLocateConfig locate = config.getKiLocate();
+		if (KamiSeatService.isKami(user.server, user.getUUID())) return locate.getKamiCooldownSeconds();
+		return locate.timingFor(KamiCapability.rank(user)).cooldownSeconds();
+	}
+
+	@Override
+	public boolean switchOff(ServerPlayer user) {
+		if (!KiLocateService.isRadarOn(user.getUUID())) return false;
+		KiLocateService.stop(user);
+		user.displayClientMessage(Component.translatable("power.kamipath.ki_locate.off").withStyle(ChatFormatting.GRAY), true);
+		return true;
 	}
 
 	@Override
@@ -43,15 +57,15 @@ public final class KiLocatePower implements KamiPower {
 		if (user.level().dimension() != Level.OVERWORLD) {
 			return Component.translatable("power.kamipath.wrong_dimension");
 		}
-		List<LocateRules.Pos> known = DragonBallSavedData.get(user.server.overworld())
-				.getAllKnownPositionsForRadar(EARTH_SET).stream()
-				.map(p -> new LocateRules.Pos(p.getX(), p.getY(), p.getZ())).toList();
-		BlockPos here = user.blockPosition();
-		Optional<LocateRules.Pos> nearest = LocateRules.nearest(new LocateRules.Pos(here.getX(), here.getY(), here.getZ()), known);
-		if (nearest.isEmpty()) return Component.translatable("power.kamipath.no_balls");
-		LocateRules.Pos pos = nearest.get();
-		long expiresAt = System.currentTimeMillis() + config(KamiConfig.get()).getDurationSeconds() * 1000L;
-		KamiNetwork.sendTo(user, new KiLocateS2C(new BlockPos(pos.x(), pos.y(), pos.z()), expiresAt));
+		KamiServerConfig.KiLocateConfig locate = KamiConfig.get().getKiLocate();
+		if (KamiSeatService.isKami(user.server, user.getUUID())) {
+			KiLocateService.start(user, true, Long.MAX_VALUE);
+			return null;
+		}
+		if (KiLocateService.ballsNear(user).isEmpty()) return Component.translatable("power.kamipath.no_balls");
+		int seconds = locate.timingFor(KamiCapability.rank(user)).durationSeconds();
+		if (seconds <= 0) return Component.translatable("power.kamipath.locked_rank");
+		KiLocateService.start(user, false, System.currentTimeMillis() + seconds * 1000L);
 		return null;
 	}
 }

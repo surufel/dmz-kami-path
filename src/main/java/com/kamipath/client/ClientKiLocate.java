@@ -1,36 +1,44 @@
 package com.kamipath.client;
 
-/** Client mirror of the active Ki Locate target. Plain values only (safe on both sides). */
+import java.util.List;
+
+/** Client mirror of the active Ki Locate. Plain values only (safe on both sides). */
 public final class ClientKiLocate {
-	private static volatile int x;
-	private static volatile int y;
-	private static volatile int z;
+	private static volatile boolean radar;
+	private static volatile List<int[]> balls = List.of();
 	private static volatile long expiresAtMs;
+	private static volatile int radarRange = 150;
 
 	private ClientKiLocate() {
 	}
 
-	public static void set(int targetX, int targetY, int targetZ, long expiresAt) {
-		x = targetX;
-		y = targetY;
-		z = targetZ;
+	/** @param newBalls block positions as {@code {x, y, z}} */
+	public static void set(boolean isRadar, List<int[]> newBalls, long expiresAt, int range) {
+		radar = isRadar;
+		balls = List.copyOf(newBalls);
 		expiresAtMs = expiresAt;
+		radarRange = Math.max(16, range);
+	}
+
+	public static void clear() {
+		set(false, List.of(), 0L, 150);
 	}
 
 	public static boolean active(long nowMs) {
 		return nowMs < expiresAtMs;
 	}
 
-	public static int x() {
-		return x;
+	/** Whether the Kami radar (rather than the timed pointer) is on. */
+	public static boolean radarOn(long nowMs) {
+		return radar && active(nowMs);
 	}
 
-	public static int y() {
-		return y;
+	public static List<int[]> balls() {
+		return balls;
 	}
 
-	public static int z() {
-		return z;
+	public static int radarRange() {
+		return radarRange;
 	}
 
 	public static long secondsLeft(long nowMs) {
