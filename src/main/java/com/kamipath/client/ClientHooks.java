@@ -39,4 +39,21 @@ public final class ClientHooks {
 		}
 		mc.setScreen(target != null ? new KamiMenuScreen(target) : new KamiMenuScreen());
 	}
+
+	/** Flips whether right-clicking opens the Kami menu, remembers it, and says so above the hotbar. */
+	public static void toggleRightClickMenu() {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null) return;
+		boolean on = !com.kamipath.config.KamiClientConfig.RIGHT_CLICK_OPENS_MENU.get();
+		com.kamipath.config.KamiClientConfig.RIGHT_CLICK_OPENS_MENU.set(on);
+		com.kamipath.config.KamiClientConfig.SPEC.save();
+		mc.player.displayClientMessage(Component.translatable(on ? "gui.kamipath.click_menu.on" : "gui.kamipath.click_menu.off"), true);
+	}
+
+	/** The Kami Staff's right click: opens the menu unless right-click opening is switched off. */
+	public static boolean openKamiMenuFromStaff() {
+		if (!com.kamipath.config.KamiClientConfig.RIGHT_CLICK_OPENS_MENU.get()) return false;
+		openKamiMenu(null);
+		return true;
+	}
 }

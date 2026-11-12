@@ -25,10 +25,14 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
-/** Client wiring: the quick-menu keybind, the Ki Locate HUD, and the staff-on-back render layer. */
+/** Client wiring: the menu and right-click toggle keybinds, the Ki Locate HUD, and the staff-on-back render layer. */
 public final class KamiClientEvents {
 	public static final KeyMapping OPEN_MENU = new KeyMapping("key.kamipath.quick_menu",
 			InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, "key.categories.kamipath");
+
+	/** Switches the right-click ways of opening the menu on and off, so right click can be used to block. */
+	public static final KeyMapping TOGGLE_CLICK_MENU = new KeyMapping("key.kamipath.toggle_click_menu",
+			InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_PERIOD, "key.categories.kamipath");
 
 	private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
 
@@ -40,6 +44,7 @@ public final class KamiClientEvents {
 		@SubscribeEvent
 		public static void onRegisterKeys(RegisterKeyMappingsEvent event) {
 			event.register(OPEN_MENU);
+			event.register(TOGGLE_CLICK_MENU);
 		}
 
 		/**
@@ -85,6 +90,9 @@ public final class KamiClientEvents {
 			while (OPEN_MENU.consumeClick()) {
 				ClientHooks.openKamiMenu(null);
 			}
+			while (TOGGLE_CLICK_MENU.consumeClick()) {
+				ClientHooks.toggleRightClickMenu();
+			}
 		}
 
 		/** Right-clicking a player with an empty hand selects them and opens the menu. */
@@ -93,6 +101,7 @@ public final class KamiClientEvents {
 			if (!event.getLevel().isClientSide || event.getHand() != InteractionHand.MAIN_HAND) return;
 			if (!(event.getTarget() instanceof Player target) || !event.getItemStack().isEmpty()) return;
 			if (event.getEntity() != Minecraft.getInstance().player || ClientKamiState.rank() < 1) return;
+			if (!KamiClientConfig.RIGHT_CLICK_OPENS_MENU.get()) return;
 			ClientHooks.openKamiMenu(target);
 		}
 
@@ -100,7 +109,7 @@ public final class KamiClientEvents {
 		@SubscribeEvent
 		public static void onRightClickEmpty(PlayerInteractEvent.RightClickEmpty event) {
 			if (event.getHand() != InteractionHand.MAIN_HAND || !KamiClientConfig.EMPTY_HAND_OPENS_MENU.get()) return;
-			if (ClientKamiState.rank() < 1) return;
+			if (ClientKamiState.rank() < 1 || !KamiClientConfig.RIGHT_CLICK_OPENS_MENU.get()) return;
 			ClientHooks.openKamiMenu(null);
 		}
 

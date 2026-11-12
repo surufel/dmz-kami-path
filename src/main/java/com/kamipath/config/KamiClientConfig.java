@@ -10,6 +10,7 @@ public final class KamiClientConfig {
 	public static final ForgeConfigSpec.IntValue RADAR_MARGIN_X;
 	public static final ForgeConfigSpec.IntValue RADAR_MARGIN_Y;
 	public static final ForgeConfigSpec.BooleanValue EMPTY_HAND_OPENS_MENU;
+	public static final ForgeConfigSpec.BooleanValue RIGHT_CLICK_OPENS_MENU;
 	public static final ForgeConfigSpec.BooleanValue SHOW_TITLES;
 
 	static {
@@ -25,8 +26,12 @@ public final class KamiClientConfig {
 				.defineInRange("radarMarginY", 6, 0, 2000);
 		builder.pop();
 		builder.push("menu");
+		RIGHT_CLICK_OPENS_MENU = builder.comment("Whether right-clicking opens the Kami menu at all (on a player, with the Kami Staff,",
+						"or on the air when emptyHandOpensMenu is on). Switched in game with the toggle key (default: period),",
+						"so right click is free for blocking. The menu key always opens the menu.")
+				.define("rightClickOpensMenu", true);
 		EMPTY_HAND_OPENS_MENU = builder.comment("Open the Kami menu when right-clicking the air with an empty hand.",
-						"Right-clicking a player with an empty hand, the Kami Staff and the keybind always open it.")
+						"Right-clicking a player with an empty hand and the Kami Staff open it while rightClickOpensMenu is on.")
 				.define("emptyHandOpensMenu", false);
 		builder.pop();
 		builder.push("names");

@@ -27,10 +27,12 @@ public final class KamiStaffItem extends Item {
 
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-		if (level.isClientSide) {
-			DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientHooks.openKamiMenu(null));
-		}
-		return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);
+		if (!level.isClientSide) return InteractionResultHolder.pass(player.getItemInHand(hand));
+		// With right-click opening switched off the click is passed on, so it can still be used to block.
+		Boolean opened = DistExecutor.unsafeCallWhenOn(Dist.CLIENT, () -> ClientHooks::openKamiMenuFromStaff);
+		return Boolean.TRUE.equals(opened)
+				? InteractionResultHolder.success(player.getItemInHand(hand))
+				: InteractionResultHolder.pass(player.getItemInHand(hand));
 	}
 
 	@Override

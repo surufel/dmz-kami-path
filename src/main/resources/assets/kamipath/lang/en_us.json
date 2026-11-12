@@ -2,11 +2,14 @@
   "itemGroup.kamipath": "Kami Path",
   "item.kamipath.kami_staff": "Kami's Staff",
   "item.kamipath.kami_staff.tooltip": "The Guardian's cane. A keepsake of the path - it holds no power of its own.",
-  "item.kamipath.kami_staff.tooltip.menu": "Right-click to open the Kami menu.",
+  "item.kamipath.kami_staff.tooltip.menu": "Right-click to open the Kami menu (the toggle key switches this off).",
   "effect.kamipath.divine_boon": "Divine Boon",
 
   "key.categories.kamipath": "Kami Path",
   "key.kamipath.quick_menu": "Open Kami Menu",
+  "key.kamipath.toggle_click_menu": "Toggle Right-Click Kami Menu",
+  "gui.kamipath.click_menu.on": "Right click opens the Kami menu: ON",
+  "gui.kamipath.click_menu.off": "Right click opens the Kami menu: OFF (free to block)",
 
   "rank.kamipath.0": "Not on the path",
   "rank.kamipath.1": "Pilgrim",

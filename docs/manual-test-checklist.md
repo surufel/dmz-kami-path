@@ -97,3 +97,4 @@ Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/ka
 - [ ] With the Wishes of Fortune unlocked and the Kami alive, Shenron's own "Senzu Beans" wish gives 32 beans (`senzuWishCount`); without them, or with the Kami dead, it gives DragonMineZ's 16 again.
 - [ ] Blast a crater, then wish Restore the Earth nearby: within a few seconds the crater is filled back to the original ground (grass or sand on top). A house standing in the area is untouched, and nothing is removed anywhere.
 - [ ] `/kamipath restoreground <radius>` does the same without a wish.
+- [ ] Pressing `.` shows "Right click opens the Kami menu: OFF"; right-clicking a player or using the staff no longer opens the menu and blocking works. Pressing `.` again turns it back on. The K key opens the menu either way, and the choice survives a restart.
