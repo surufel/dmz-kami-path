@@ -34,7 +34,8 @@ When the Kami dies the Earth Dragon Balls turn inert until a successor takes the
 Two layers. Keep them apart when adding code:
 
 1. **Rule classes** — pure Java, no Minecraft or DMZ imports, unit-tested in `src/test`. Names end in
-   `Rules` (plus `ClothingSets`, `KamiWishGate`, `PendingChoices`, `KamiWishFile`, `KamiConfigIO`).
+   `Rules` (`ReuniteRules`, `TerrainRules`, `WishUpgradeRules`, `RankRules`...), plus `ClothingSets`,
+   `KamiWishGate`, `PendingChoices`, `KamiWishFile`, `KamiConfigIO`.
 2. **Adapters** — thin Forge/DMZ glue that reads game state, calls a rule and applies the result.
 
 DMZ internals are reached only through `dmz/` (public API calls) and `mixin/` (private hooks). Every mixin is
@@ -53,20 +54,24 @@ The server is the authority: every C2S packet is re-validated (`power/PowerValid
 | `seat/` | The world's Kami seat: who holds it, death/grace/succession, wish unlocks, world flags sent to clients | `KamiSeatData` (SavedData), `KamiSeatService`, `SeatRules`, `SuccessionRules`, `KamiWorldFlags` |
 | `power/` | Kami powers (one class per power) and their rules | `KamiPower`, `PowerRegistry`, `PowerValidator`; `KiLocateService` (radar sessions), `ReunitePower`, `CreateClothingPower`, `CreateWeightsPower` |
 | `quest/` | Addon quest objective/reward types, and seeding of the saga into the world folder | `KamiQuestTypes`, `KamiQuestSeeder`, `KamiObjectiveTracker`, `KamiWishUnlockReward` |
-| `wish/` | Kami wishes appended to Shenron, their unlock gate, the wish file | `KamiWishLoader`, `KamiWishFile`, `KamiWishGate`, `KamiWishTypes`, `KamiWish`/`GatedWish`, `WishEvents` |
+| `wish/` | Kami wishes appended to Shenron, their unlock gate, the wish file; the improved Senzu wish; ground restoring | `KamiWishLoader`, `KamiWishFile`, `KamiWishGate`, `KamiWishTypes`, `KamiWish`/`GatedWish`, `WishEvents`, `WishUpgradeRules`, `TerrainRestorer` |
 | `wish/types/` | One class per addon wish type | `ReviveAllWish`, `RestoreEarthWish`, `HarvestWish`... |
 | `network/` | Packet channel; `c2s/` and `s2c/` packets | `KamiNetwork.register` (append new packets at the END) |
 | `client/` | Screens, HUD overlay, keybinds, client copies of synced state | `KamiMenuScreen`, `ClothingPickerScreen`, `KamiClientEvents`, `ClientHooks`, `ClientKami*` |
-| `mixin/`, `mixin/client/` | Hooks into DMZ (listed in `resources/kamipath.mixins.json`) | `WishManagerMixin`, `DragonDefinitionMixin`, `BaseMenuScreenMixin`, `QuestTreeScreenMixin` |
+| `mixin/`, `mixin/client/` | Hooks into DMZ (listed in `resources/kamipath.mixins.json`) | `WishManagerMixin`, `DragonDefinitionMixin`, `DragonBallsHandlerInvoker`, `QuestEventsInvoker`, `BaseMenuScreenMixin`, `QuestTreeScreenMixin` |
 | `hook/` | Health tracking of the mixin hooks | `MixinHealth` |
 | `dmz/` | The only place that calls DMZ's stats/actions API | `DmzStats`, `DmzActions` |
 | `item/`, `init/` | The Kami Staff, item/effect registration | `KamiStaffItem`, `KamiItems`, `KamiEffects` |
-| `command/` | `/kamipath ...` admin commands | `KamiPathCommand` |
+| `command/` | `/kamipath rank, set, revoke, wishes, seat, reload, restoreground` admin commands | `KamiPathCommand` |
 
 Resources (`src/main/resources/`):
 
 - `assets/kamipath/lang/en_us.json` — every user-visible string.
-- `assets/kamipath/models/item/`, `textures/` — the staff model and textures, GUI icons.
+- `assets/kamipath/models/item/` — `kami_staff.json` (Forge `separate_transforms`: 3D in the world, flat icon
+  in the GUI), `kami_staff_3d.json` (the Java model, opens in Blockbench), `kami_staff_icon.json`.
+- `assets/kamipath/textures/` — `item/kami_staff.png` (icon), `item/kami_staff_wood.png` (3D model),
+  `gui/menu_button.png` (the Kami tab in DMZ's menu, a 256x256 sheet). The 3D model, the wood texture and the
+  button are **generated** by `scripts/gen_staff_assets.py` (needs DMZ's `menubuttons.png` as an argument).
 - `data/kamipath/default_quests/` — the saga manifest, its quests and side quests, **generated** by
   `scripts/gen_quests.py`; `index.txt` lists the files the seeder copies.
 - `data/kamipath/default_wishes/shenron.json` — the default Kami wish list; `shenron_<version>.json` are old
@@ -94,7 +99,14 @@ World state lives in `KamiSeatData` (overworld SavedData); player state in the `
   `KamiWishLoader.refreshIfUnlocksChanged`.
 - **Powers**: `KamiMenuScreen` → `UsePowerC2S` → `PowerValidator` → `KamiPower.use`.
 - **Wishes**: DMZ loads its wishes → `WishManagerMixin` → `KamiWishLoader` appends the unlocked Kami wishes at
-  the end of Shenron's list (never inserted, so DMZ's list indexes stay stable on both sides).
+  the end of Shenron's list (never inserted, so DMZ's list indexes stay stable on both sides). A DMZ wish may
+  be improved in place (the Senzu wish, `senzuWishCount`) but never added, removed or moved.
+- **Restore the Earth**: `RestoreEarthWish` → `TerrainRestorer.schedule` → a few chunks per server tick are
+  regenerated off-world (noise + surface) and only missing ground below the original surface is filled.
+- **Reunite**: `ReunitePower` → `ReuniteRules.plan` → balls DMZ has only assigned a spot are placed first
+  through `DragonBallsHandlerInvoker`, then every ball is taken by removing its block.
+- **Client input**: `KamiClientEvents` — `K` opens the menu, `.` toggles right-click opening
+  (`rightClickOpensMenu` in the client config).
 - **Quests**: `ServerLifecycle` → `KamiQuestSeeder` copies missing default files into the world before DMZ
   loads quests; `QuestTreeScreenMixin` hides the saga from non-Namekians.
 
@@ -110,3 +122,5 @@ World state lives in `KamiSeatData` (overworld SavedData); player state in the `
   resource) and never delete a player's file; move it to `oldBackup/`.
 - New user-visible text → `en_us.json`.
 - Manual checks that cannot be automated go in `docs/manual-test-checklist.md`.
+- Server-side behaviour can be tried without a client: enable RCON in `run/server.properties` for the run,
+  drive `runServer` with commands (`/fill`, `/kamipath restoreground 24`...), then put the file back.
