@@ -35,13 +35,16 @@ class KamiConfigIOTest {
 		assertTrue(Files.exists(file()));
 		assertEquals(SeatMode.UNIQUE, config.getSeatMode());
 		assertEquals(3, config.getAlignmentGraceDays());
-		assertEquals(604800L, config.getReunite().getCooldownSeconds());
+		assertEquals(3600L, config.getReunite().getCooldownSeconds());
+		assertEquals(3L, config.getCreateWeights().getCooldownSeconds());
+		assertEquals(30L, config.getCreateClothing().getCooldownSeconds());
+		assertTrue(config.getClothingDenyList().isEmpty());
 		assertEquals(0.25, config.getWeightRankShares().get(3), 1e-9);
 	}
 
 	@Test
 	void existingFileNotOverwritten() throws IOException {
-		String custom = "{\n  \"configVersion\": \"1.0.0\",\n  \"alignmentGraceDays\": 7,\n  \"myNote\": \"keep me\"\n}";
+		String custom = "{\n  \"configVersion\": \"1.1.0\",\n  \"alignmentGraceDays\": 7,\n  \"myNote\": \"keep me\"\n}";
 		Files.writeString(file(), custom);
 		byte[] before = Files.readAllBytes(file());
 		KamiServerConfig config = KamiConfigIO.load(dir);
@@ -59,8 +62,21 @@ class KamiConfigIOTest {
 		assertEquals(5, config.getAlignmentGraceDays());
 		assertEquals(SeatMode.UNLIMITED, config.getSeatMode());
 		String rewritten = Files.readString(file(), StandardCharsets.UTF_8);
-		assertTrue(rewritten.contains("\"1.0.0\""));
+		assertTrue(rewritten.contains("\"1.1.0\""));
 		assertTrue(rewritten.contains("\"alignmentGraceDays\": 5"));
+	}
+
+	@Test
+	void upgradeTo110ResetsPowerCooldownsButKeepsOtherSettings() throws IOException {
+		Files.writeString(file(), "{\"configVersion\": \"1.0.0\", \"alignmentGraceDays\": 5,"
+				+ " \"reunite\": {\"cooldownSeconds\": 604800}, \"createWeights\": {\"cooldownSeconds\": 1200},"
+				+ " \"healOthers\": {\"cooldownSeconds\": 77}}");
+		KamiServerConfig config = KamiConfigIO.load(dir);
+		assertEquals(1, backups());
+		assertEquals(3600L, config.getReunite().getCooldownSeconds());
+		assertEquals(3L, config.getCreateWeights().getCooldownSeconds());
+		assertEquals(77L, config.getHealOthers().getCooldownSeconds());
+		assertEquals(5, config.getAlignmentGraceDays());
 	}
 
 	@Test
@@ -69,12 +85,12 @@ class KamiConfigIOTest {
 		KamiServerConfig config = KamiConfigIO.load(dir);
 		assertEquals(3, config.getAlignmentGraceDays());
 		assertEquals(1, backups());
-		assertTrue(Files.readString(file()).contains("\"1.0.0\""));
+		assertTrue(Files.readString(file()).contains("\"1.1.0\""));
 	}
 
 	@Test
 	void gettersClampBadValues() throws IOException {
-		Files.writeString(file(), "{\"configVersion\": \"1.0.0\", \"restoreEarthRadius\": 99999, \"alignmentGraceDays\": -4, \"healOthers\": {\"cooldownSeconds\": -10}}");
+		Files.writeString(file(), "{\"configVersion\": \"1.1.0\", \"restoreEarthRadius\": 99999, \"alignmentGraceDays\": -4, \"healOthers\": {\"cooldownSeconds\": -10}}");
 		KamiServerConfig config = KamiConfigIO.load(dir);
 		assertEquals(256, config.getRestoreEarthRadius());
 		assertEquals(0, config.getAlignmentGraceDays());

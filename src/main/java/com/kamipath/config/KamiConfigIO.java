@@ -43,7 +43,7 @@ public final class KamiConfigIO {
 			}
 			if (isOlder(loaded.getConfigVersion(), KamiServerConfig.CURRENT_VERSION)) {
 				backup(dir, file);
-				KamiServerConfig upgraded = loaded.populated();
+				KamiServerConfig upgraded = loaded.upgradedFrom(loaded.getConfigVersion());
 				write(file, upgraded);
 				return upgraded;
 			}

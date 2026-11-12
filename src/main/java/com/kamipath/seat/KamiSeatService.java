@@ -8,6 +8,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.kamipath.config.KamiConfig;
 import com.kamipath.dmz.DmzStats;
 import com.kamipath.network.KamiNetwork;
+import com.kamipath.power.CreateClothingPower;
 import com.kamipath.network.s2c.KamiWorldStateS2C;
 import com.kamipath.network.s2c.SuccessionOfferS2C;
 import com.kamipath.rank.KamiCapability;
@@ -194,7 +195,7 @@ public final class KamiSeatService {
 		return new KamiWorldStateS2C(SeatRules.upgradeActive(kamis),
 				SeatRules.ballsInert(kamis, KamiConfig.get().getInertBallsWhenKamiDead()),
 				KamiWishGate.kamiStartIndex(), KamiConfig.get().getSuccessionAcceptSeconds(),
-				KamiConfig.get().getClothingAllowList());
+				CreateClothingPower.availableSets());
 	}
 
 	public static void clearOffers() {

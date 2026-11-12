@@ -10,7 +10,7 @@ import java.util.Map;
  * Fields are nullable so a partial or hand-edited file still loads; getters supply defaults and clamp.
  */
 public final class KamiServerConfig {
-	public static final String CURRENT_VERSION = "1.0.0";
+	public static final String CURRENT_VERSION = "1.1.0";
 
 	/** One power's tuning. Unused keys for a power are simply ignored. */
 	public static final class PowerConfig {
@@ -91,10 +91,11 @@ public final class KamiServerConfig {
 
 	private static final PowerConfig DEF_KI_LOCATE = new PowerConfig(600, 0, 0, 60, 0);
 	private static final PowerConfig DEF_HEAL_OTHERS = new PowerConfig(120, 16, 25, 0, 8);
-	private static final PowerConfig DEF_CREATE_WEIGHTS = new PowerConfig(1200, 8, 5, 0, 0);
-	private static final PowerConfig DEF_CREATE_CLOTHING = new PowerConfig(1800, 8, 0, 0, 0);
+	private static final PowerConfig DEF_CREATE_WEIGHTS = new PowerConfig(3, 8, 5, 0, 0);
+	private static final PowerConfig DEF_CREATE_CLOTHING = new PowerConfig(30, 8, 0, 0, 0);
 	private static final PowerConfig DEF_KAMI_BLESS = new PowerConfig(1800, 16, 0, 0, 0);
-	private static final PowerConfig DEF_REUNITE = new PowerConfig(604800, 0, 0, 0, 0);
+	/** Three Minecraft days (3 x 20 minutes). */
+	private static final PowerConfig DEF_REUNITE = new PowerConfig(3600, 0, 0, 0, 0);
 
 	private String configVersion;
 	private SeatMode seatMode;
@@ -110,7 +111,7 @@ public final class KamiServerConfig {
 	private PowerConfig reunite;
 
 	private Map<Integer, Double> weightRankShares;
-	private List<String> clothingAllowList;
+	private List<String> clothingDenyList;
 	private List<Passage> safePassage;
 
 	private Integer restoreEarthRadius;
@@ -122,6 +123,22 @@ public final class KamiServerConfig {
 	/** A fully populated config holding every default. */
 	public static KamiServerConfig defaults() {
 		return new KamiServerConfig().populated();
+	}
+
+	/**
+	 * Carries an older file's settings into this version. Sections whose defaults or meaning changed since
+	 * {@code fromVersion} are reset to the new defaults; the old file is kept in {@code oldBackup/}.
+	 */
+	public KamiServerConfig upgradedFrom(String fromVersion) {
+		KamiServerConfig out = populated();
+		if (KamiConfigIO.isOlder(fromVersion, "1.1.0")) {
+			// 1.1.0: much shorter power cooldowns, and every DMZ outfit is allowed unless denied.
+			out.createWeights = DEF_CREATE_WEIGHTS;
+			out.createClothing = DEF_CREATE_CLOTHING;
+			out.reunite = DEF_REUNITE;
+			out.clothingDenyList = new ArrayList<>();
+		}
+		return out;
 	}
 
 	/** A copy with every key present (current values where set, defaults elsewhere), for writing to disk. */
@@ -139,7 +156,7 @@ public final class KamiServerConfig {
 		out.kamiBless = getKamiBless();
 		out.reunite = getReunite();
 		out.weightRankShares = new LinkedHashMap<>(getWeightRankShares());
-		out.clothingAllowList = new ArrayList<>(getClothingAllowList());
+		out.clothingDenyList = new ArrayList<>(getClothingDenyList());
 		out.safePassage = new ArrayList<>(getSafePassage());
 		out.restoreEarthRadius = getRestoreEarthRadius();
 		out.harvestRadius = getHarvestRadius();
@@ -208,14 +225,13 @@ public final class KamiServerConfig {
 		return out;
 	}
 
-	/** DMZ armor set ids (item id prefix, e.g. {@code piccolo_armor}) the Kami may materialize. */
-	public List<String> getClothingAllowList() {
-		if (clothingAllowList == null) {
-			return List.of("piccolo_armor", "demon_gi_blue_armor", "dragon_clan_armor", "warrior_clan_armor",
-					"goku_armor", "goku_kid_armor", "future_gohan_armor", "mystic_armor", "tien_armor",
-					"fighter_armor", "great_saiyaman_armor", "kibito_armor", "shin_armor");
-		}
-		return clothingAllowList.stream().filter(s -> s != null && !s.isBlank()).toList();
+	/**
+	 * DMZ armor set ids (item id prefix, e.g. {@code piccolo_armor}) the Kami may NOT materialize.
+	 * Every other DragonMineZ outfit is allowed.
+	 */
+	public List<String> getClothingDenyList() {
+		if (clothingDenyList == null) return List.of();
+		return clothingDenyList.stream().filter(s -> s != null && !s.isBlank()).toList();
 	}
 
 	public List<Passage> getSafePassage() {
