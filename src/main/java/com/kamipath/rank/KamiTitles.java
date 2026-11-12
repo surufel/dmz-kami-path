@@ -38,12 +38,12 @@ public final class KamiTitles {
 	}
 
 	/**
-	 * "Name, Title": the whole name in light green, the title in its own colour (the Kami's is Dragon Ball
-	 * yellow). A colour the name already carries, such as a team colour, is kept.
+	 * "Name, Title" in one colour: light green, or Dragon Ball yellow for the Kami.
+	 * A colour the name already carries, such as a team colour, is kept.
 	 */
 	public static Component decorate(Component name, int titleRank) {
 		if (titleRank <= RankRules.NONE) return name;
-		return Component.empty().withStyle(Style.EMPTY.withColor(RankRules.NAME_COLOR))
+		return Component.empty().withStyle(Style.EMPTY.withColor(RankRules.nameColor(titleRank)))
 				.append(name)
 				.append(Component.literal(", "))
 				.append(Component.translatable("title.kamipath." + titleRank)

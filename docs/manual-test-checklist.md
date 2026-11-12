@@ -101,3 +101,6 @@ Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/ka
 - [ ] The Kami Staff is a 3D wooden staff in the hand (first and third person), on the back and dropped on the ground; in the inventory and hotbar it still shows the old flat icon. Note any view where it sits wrong (too high, too big, turned).
 - [ ] The staff's tooltip shows the same attack damage and attack speed as the Power Pole, and it hits as hard.
 - [ ] At rank 2 and above, DragonMineZ's menu (V) has a seventh button at the bottom, drawn like the other six with the Kami Staff on it; it lights up when hovered and opens the Kami menu. The Kami menu shows the same row of buttons.
+
+## Round 4 changes (todo.md)
+- [ ] The Kami's whole name and title ("Name, Kami-sama") are Dragon Ball yellow in chat, above the head and in the player list; lower ranks stay light green.

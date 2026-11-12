@@ -46,4 +46,11 @@ class RankRulesTest {
 		assertEquals(0x55FF55, RankRules.titleColor(1));
 		assertEquals(0x55FF55, RankRules.NAME_COLOR);
 	}
+
+	@Test
+	void theKamisWholeNameIsYellowAndOtherTitledNamesAreLightGreen() {
+		assertEquals(0xFF9D00, RankRules.nameColor(5));
+		assertEquals(0x55FF55, RankRules.nameColor(4));
+		assertEquals(0x55FF55, RankRules.nameColor(1));
+	}
 }

@@ -5,9 +5,9 @@ public final class RankRules {
 	public static final int NONE = 0;
 	public static final int CANDIDATE = 4;
 	public static final int MAX = 5;
-	/** Light green: the colour of a titled player's name and of every title below Kami. */
+	/** Light green: the colour of a titled player's name and title below Kami. */
 	public static final int NAME_COLOR = 0x55FF55;
-	/** The orange-yellow of Earth's Dragon Balls: the colour of the Kami's own title. */
+	/** The orange-yellow of Earth's Dragon Balls: the colour of the Kami's whole name and title. */
 	public static final int KAMI_TITLE_COLOR = 0xFF9D00;
 
 	private RankRules() {
@@ -34,6 +34,11 @@ public final class RankRules {
 
 	/** The colour (0xRRGGBB) of the title shown after a name. */
 	public static int titleColor(int titleRank) {
+		return titleRank >= MAX ? KAMI_TITLE_COLOR : NAME_COLOR;
+	}
+
+	/** The colour (0xRRGGBB) of a titled player's name: the Kami's whole name is Dragon Ball yellow. */
+	public static int nameColor(int titleRank) {
 		return titleRank >= MAX ? KAMI_TITLE_COLOR : NAME_COLOR;
 	}
 }
