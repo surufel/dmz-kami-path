@@ -2,7 +2,6 @@ package com.kamipath.seat;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -20,7 +19,8 @@ public final class KamiSeatData extends SavedData {
 	private static final String NAME = "kamipath_seat";
 
 	private final List<KamiRecord> kamis = new ArrayList<>();
-	private final Set<UUID> pendingRevives = new HashSet<>();
+	/** Offline player -> alignment group the queued revive is limited to. */
+	private final Map<UUID, String> pendingRevives = new HashMap<>();
 	private final Map<UUID, String> knownPlayers = new HashMap<>();
 
 	public static KamiSeatData get(MinecraftServer server) {
@@ -55,17 +55,20 @@ public final class KamiSeatData extends SavedData {
 	}
 
 	public Set<UUID> pendingRevives() {
-		return Set.copyOf(pendingRevives);
+		return Set.copyOf(pendingRevives.keySet());
 	}
 
-	public void addPendingRevive(UUID uuid) {
-		if (pendingRevives.add(uuid)) setDirty();
+	/** Queues a revive for an offline player; {@code group} limits it by alignment (see AlignmentRules). */
+	public void addPendingRevive(UUID uuid, String group) {
+		pendingRevives.put(uuid, group == null ? "" : group);
+		setDirty();
 	}
 
-	public boolean takePendingRevive(UUID uuid) {
-		boolean removed = pendingRevives.remove(uuid);
-		if (removed) setDirty();
-		return removed;
+	/** @return the alignment group of the queued revive, or {@code null} if none was queued. */
+	public String takePendingRevive(UUID uuid) {
+		String group = pendingRevives.remove(uuid);
+		if (group != null) setDirty();
+		return group;
 	}
 
 	public Map<UUID, String> knownPlayers() {
@@ -88,7 +91,7 @@ public final class KamiSeatData extends SavedData {
 		ListTag revives = tag.getList("PendingRevives", Tag.TAG_COMPOUND);
 		for (int i = 0; i < revives.size(); i++) {
 			CompoundTag r = revives.getCompound(i);
-			if (r.hasUUID("Id")) data.pendingRevives.add(r.getUUID("Id"));
+			if (r.hasUUID("Id")) data.pendingRevives.put(r.getUUID("Id"), r.getString("Group"));
 		}
 		ListTag known = tag.getList("KnownPlayers", Tag.TAG_COMPOUND);
 		for (int i = 0; i < known.size(); i++) {
@@ -113,11 +116,12 @@ public final class KamiSeatData extends SavedData {
 		}
 		tag.put("Kamis", kamiList);
 		ListTag revives = new ListTag();
-		for (UUID uuid : pendingRevives) {
+		pendingRevives.forEach((uuid, group) -> {
 			CompoundTag r = new CompoundTag();
 			r.putUUID("Id", uuid);
+			r.putString("Group", group);
 			revives.add(r);
-		}
+		});
 		tag.put("PendingRevives", revives);
 		ListTag known = new ListTag();
 		knownPlayers.forEach((uuid, name) -> {

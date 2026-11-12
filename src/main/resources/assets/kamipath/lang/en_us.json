@@ -167,6 +167,12 @@
   "wish.kamipath.choice_failed": "The wish could not be completed.",
   "wish.kamipath.revived_by_wish": "A wish upon the Dragon Balls has returned you to life.",
 
+  "wish.kamipath.revive_good.name": "Revive the Good and the Neutral",
+  "wish.kamipath.revive_good.desc": "Every dead player who is not evil returns to life. Those who are away return when they next arrive.",
+  "wish.kamipath.revive_evil.name": "Revive the Evil",
+  "wish.kamipath.revive_evil.desc": "Every dead player of evil alignment returns to life. Those who are away return when they next arrive.",
+  "wish.kamipath.revive_all.done.good_neutral": "By the Kami's wish, the good and the neutral return to life (%s revived now).",
+  "wish.kamipath.revive_all.done.evil": "By the Kami's wish, the evil return to life (%s revived now).",
   "wish.kamipath.revive_all.name": "Revive Everyone",
   "wish.kamipath.revive_all.desc": "Every dead player returns to life. Those who are away return when they next arrive.",
   "wish.kamipath.revive_all.done": "By the Kami's wish, the dead return to life (%s revived now).",
@@ -216,7 +222,5 @@
   "wish.kamipath.great_attributes.name": "Great Growth",
   "wish.kamipath.great_attributes.desc": "Receive 300 attribute levels.",
   "wish.kamipath.senzu_harvest.name": "Senzu Harvest",
-  "wish.kamipath.senzu_harvest.desc": "Receive 32 Senzu Beans.",
-  "wish.kamipath.revive_three.name": "Revive Three",
-  "wish.kamipath.revive_three.desc": "Revive up to three players of your choice."
+  "wish.kamipath.senzu_harvest.desc": "Receive 32 Senzu Beans."
 }

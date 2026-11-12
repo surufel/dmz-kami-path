@@ -11,6 +11,7 @@ import com.kamipath.KamiPath;
 import com.kamipath.config.KamiConfig;
 import com.kamipath.dmz.DmzStats;
 import com.kamipath.init.KamiEffects;
+import com.kamipath.rank.AlignmentRules;
 import com.kamipath.seat.KamiSeatData;
 import com.kamipath.seat.KamiSeatService;
 import com.kamipath.seat.KamiWorldFlags;
@@ -63,7 +64,8 @@ public final class WishEvents {
 			}
 			if (StorageManager.isLoadPending(player)) continue;
 			AWAITING_REVIVE.remove(uuid);
-			if (KamiSeatData.get(server).takePendingRevive(uuid)) reviveIfDead(player, true);
+			String group = KamiSeatData.get(server).takePendingRevive(uuid);
+			if (group != null && AlignmentRules.inGroup(group, DmzStats.alignment(player))) reviveIfDead(player, true);
 		}
 	}
 

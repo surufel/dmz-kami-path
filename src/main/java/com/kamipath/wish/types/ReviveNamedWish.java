@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.kamipath.dmz.DmzStats;
+import com.kamipath.rank.AlignmentRules;
 import com.kamipath.seat.KamiSeatData;
 import com.kamipath.wish.KamiWish;
 import com.kamipath.wish.WishChoices;
@@ -65,7 +66,7 @@ public final class ReviveNamedWish extends KamiWish {
 			if (!WishEvents.reviveIfDead(online, true)) return Component.translatable("wish.kamipath.revive_named.alive", name);
 			wisher.sendSystemMessage(Component.translatable("wish.kamipath.revive_named.done", name).withStyle(ChatFormatting.GOLD));
 		} else {
-			data.addPendingRevive(uuid);
+			data.addPendingRevive(uuid, AlignmentRules.GROUP_ALL);
 			wisher.sendSystemMessage(Component.translatable("wish.kamipath.revive_named.queued", name).withStyle(ChatFormatting.GOLD));
 		}
 		return null;

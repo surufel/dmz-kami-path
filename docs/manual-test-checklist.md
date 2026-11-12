@@ -53,7 +53,7 @@ Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/ka
 - [ ] No Kami: Shenron grants 1 wish and shows no Kami wishes; Earth balls work normally.
 - [ ] Living GOOD Kami: Shenron grants 3 wishes to any summoner and shows the Kami wishes.
 - [ ] Kami dead: right-clicking Earth Dragon Balls shows the "cold stone" message and does not summon. Namek balls are unaffected.
-- [ ] Revive Everyone; Bring Back the Departed (online dead player, and an offline player who is revived on next login).
+- [ ] Revive the Good and the Neutral revives dead players with alignment above 40 only; Revive the Evil revives those at 40 and below only (online dead players, and an offline player who is revived on next login).
 - [ ] Divine Boon: GOOD players get the effect and more TP per gain for 30 min.
 - [ ] Restore the Earth: weather clears, time jumps to dawn, dirt regrows grass nearby.
 - [ ] Bless the Harvest; Fresh Start.
@@ -61,7 +61,7 @@ Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/ka
 - [ ] Safe Passage: only discovered landmarks are listed; teleports there.
 - [ ] Purify Heart / Find Balance set alignment to 100 / 50; Embrace Darkness is absent unless enabled in the wish file.
 - [ ] Change Race: stats, level and TPs kept; racial forms/skill reset; DMZ's re-customize screen opens. As Kami choosing a non-Namekian race: warning shown, title lost.
-- [ ] Data-only wishes (TPs, attributes, Senzu, revive three) work.
+- [ ] Data-only wishes (TPs, attributes, Senzu) work.
 - [ ] `/dmz reload` (DMZ's reload command) keeps the Kami wishes at the end of Shenron's list.
 
 ## Server owners' files

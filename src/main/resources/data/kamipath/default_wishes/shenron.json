@@ -1,13 +1,15 @@
 [
   {
-    "name": "wish.kamipath.revive_all.name",
-    "description": "wish.kamipath.revive_all.desc",
-    "type": "kamipath:revive_all"
+    "name": "wish.kamipath.revive_good.name",
+    "description": "wish.kamipath.revive_good.desc",
+    "type": "kamipath:revive_all",
+    "alignment": "good_neutral"
   },
   {
-    "name": "wish.kamipath.revive_named.name",
-    "description": "wish.kamipath.revive_named.desc",
-    "type": "kamipath:revive_named"
+    "name": "wish.kamipath.revive_evil.name",
+    "description": "wish.kamipath.revive_evil.desc",
+    "type": "kamipath:revive_all",
+    "alignment": "evil"
   },
   {
     "name": "wish.kamipath.divine_boon.name",
@@ -81,11 +83,5 @@
     "type": "item",
     "itemId": "dragonminez:senzu_bean",
     "count": 32
-  },
-  {
-    "name": "wish.kamipath.revive_three.name",
-    "description": "wish.kamipath.revive_three.desc",
-    "type": "revive",
-    "maxTargets": 3
   }
 ]
