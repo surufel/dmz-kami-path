@@ -46,4 +46,9 @@ public final class ReuniteRules {
 	public static boolean consumesCooldown(ReunitePlan<?> plan) {
 		return !plan.take().isEmpty() || !plan.awaken().isEmpty();
 	}
+
+	/** Calling the whole set at once costs the Kami all of their ki; a partial call costs nothing extra. */
+	public static boolean drainsKi(int ballsGathered) {
+		return ballsGathered >= STARS;
+	}
 }

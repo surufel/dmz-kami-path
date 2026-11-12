@@ -104,3 +104,4 @@ Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/ka
 
 ## Round 4 changes (todo.md)
 - [ ] The Kami's whole name and title ("Name, Kami-sama") are Dragon Ball yellow in chat, above the head and in the player list; lower ranks stay light green.
+- [ ] Reuniting all seven Dragon Balls leaves the Kami with 0 ki; gathering fewer than seven does not.

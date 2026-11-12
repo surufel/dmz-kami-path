@@ -19,6 +19,12 @@ public final class DmzActions {
 		return true;
 	}
 
+	/** Empties the player's ki. */
+	public static void drainKi(ServerPlayer player) {
+		DmzStats.get(player).ifPresent(data -> data.getResources().setCurrentEnergy(0));
+		DmzStats.sync(player);
+	}
+
 	/** Full health, ki and stamina. */
 	public static void fullRestore(ServerPlayer player) {
 		player.setHealth(player.getMaxHealth());

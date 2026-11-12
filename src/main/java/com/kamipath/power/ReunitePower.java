@@ -11,8 +11,10 @@ import com.dragonminez.common.dragonball.DragonBallSetDefinition;
 import com.dragonminez.server.events.DragonBallsHandler;
 import com.dragonminez.server.world.data.DragonBallSavedData;
 import com.kamipath.config.KamiServerConfig;
+import com.kamipath.dmz.DmzActions;
 import com.kamipath.hook.MixinHealth;
 import com.kamipath.mixin.DragonBallsHandlerInvoker;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -98,8 +100,9 @@ public final class ReunitePower implements KamiPower {
 		}
 		if (collected.isEmpty()) return Component.translatable("power.kamipath.reunite.none");
 		missing.sort(Integer::compareTo);
+		if (ReuniteRules.drainsKi(collected.size())) DmzActions.drainKi(user);
 		user.sendSystemMessage(missing.isEmpty()
-				? Component.translatable("power.kamipath.reunite.all")
+				? Component.translatable("power.kamipath.reunite.all").withStyle(ChatFormatting.GOLD)
 				: Component.translatable("power.kamipath.reunite.some", collected.toString(), missing.toString()));
 		return null;
 	}

@@ -61,4 +61,11 @@ class ReuniteRulesTest {
 		ReuniteRules.ReunitePlan<String> plan = ReuniteRules.plan(Map.of(), Map.of(1, List.of("p1")));
 		assertTrue(ReuniteRules.consumesCooldown(plan));
 	}
+
+	@Test
+	void gatheringAllSevenDrainsTheKamisKi() {
+		assertTrue(ReuniteRules.drainsKi(7));
+		assertFalse(ReuniteRules.drainsKi(6));
+		assertFalse(ReuniteRules.drainsKi(0));
+	}
 }
