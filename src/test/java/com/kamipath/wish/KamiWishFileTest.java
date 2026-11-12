@@ -103,4 +103,17 @@ class KamiWishFileTest {
 		KamiWishFile.load(world);
 		assertArrayEquals(before, Files.readAllBytes(file()));
 	}
+
+	@Test
+	void untouched170DefaultIsReplacedAndItsRemovedWishesAreGone() throws IOException {
+		Files.createDirectories(file().getParent());
+		try (java.io.InputStream in = KamiWishFile.class.getResourceAsStream("/data/kamipath/default_wishes/shenron_1.7.0.json")) {
+			Files.copy(in, file());
+		}
+		List<JsonObject> wishes = KamiWishFile.load(world);
+		assertTrue(wishes.stream().noneMatch(w -> w.get("type").getAsString().equals("kamipath:safe_passage")));
+		assertTrue(wishes.stream().noneMatch(w -> w.get("type").getAsString().equals("kamipath:fresh_start")));
+		assertTrue(wishes.stream().noneMatch(w -> w.get("name").getAsString().contains("senzu")));
+		assertTrue(Files.exists(world.resolve("kamipath").resolve("oldBackup").resolve("wishes").resolve("shenron-1.7.0.json")));
+	}
 }

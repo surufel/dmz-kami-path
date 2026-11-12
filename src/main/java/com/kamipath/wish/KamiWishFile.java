@@ -23,8 +23,8 @@ import com.google.gson.JsonParser;
  */
 public final class KamiWishFile {
 	private static final String DEFAULT_RESOURCE = "/data/kamipath/default_wishes/shenron.json";
-	/** The list shipped by 1.0.0, kept only to recognise a file nobody edited. */
-	private static final String LEGACY_RESOURCE = "/data/kamipath/default_wishes/shenron_1.0.0.json";
+	/** Versions whose default list is kept in the jar, only to recognise a world file nobody edited. */
+	private static final String[] LEGACY_VERSIONS = {"1.0.0", "1.7.0"};
 	private static final Logger LOG = Logger.getLogger("kamipath");
 
 	private KamiWishFile() {
@@ -70,22 +70,30 @@ public final class KamiWishFile {
 	}
 
 	/**
-	 * A wish file that is still exactly the 1.0.0 default (nobody edited it) is moved to
-	 * {@code kamipath/oldBackup/} so the current default, with its unlock keys, is seeded in its place.
+	 * A wish file that is still exactly an older default (nobody edited it) is moved to
+	 * {@code kamipath/oldBackup/} so the current default is seeded in its place.
 	 * An edited file is always kept as it is.
 	 */
 	private static void retireUntouchedLegacyDefault(Path worldRoot, Path file) throws IOException {
-		try (InputStream in = KamiWishFile.class.getResourceAsStream(LEGACY_RESOURCE)) {
-			if (in == null) return;
-			JsonElement legacy = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-			JsonElement current = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
-			if (!legacy.equals(current)) return;
-			Path backup = worldRoot.resolve("kamipath").resolve("oldBackup").resolve("wishes").resolve("shenron-1.0.0.json");
-			Files.createDirectories(backup.getParent());
-			Files.move(file, backup, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-			LOG.info("kamipath/wishes/shenron.json was the unedited 1.0.0 default; it was moved to kamipath/oldBackup/ and replaced by the current default");
+		JsonElement current;
+		try {
+			current = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
 		} catch (JsonParseException | IllegalStateException e) {
-			// An unreadable file is not the old default: leave it for the normal error path.
+			// An unreadable file is not an old default: leave it for the normal error path.
+			return;
+		}
+		for (String version : LEGACY_VERSIONS) {
+			try (InputStream in = KamiWishFile.class.getResourceAsStream("/data/kamipath/default_wishes/shenron_" + version + ".json")) {
+				if (in == null) continue;
+				JsonElement legacy = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+				if (!legacy.equals(current)) continue;
+				Path backup = worldRoot.resolve("kamipath").resolve("oldBackup").resolve("wishes").resolve("shenron-" + version + ".json");
+				Files.createDirectories(backup.getParent());
+				Files.move(file, backup, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+				LOG.info("kamipath/wishes/shenron.json was the unedited " + version
+						+ " default; it was moved to kamipath/oldBackup/ and replaced by the current default");
+				return;
+			}
 		}
 	}
 

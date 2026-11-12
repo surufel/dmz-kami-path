@@ -15,6 +15,7 @@ import com.dragonminez.common.wish.Wish;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.kamipath.KamiPath;
+import com.kamipath.config.KamiConfig;
 import com.kamipath.hook.MixinHealth;
 import com.kamipath.seat.KamiSeatService;
 import com.kamipath.seat.KamiWorldFlags;
@@ -29,6 +30,11 @@ import net.minecraft.world.level.storage.LevelResource;
 public final class KamiWishLoader {
 	private static volatile boolean appendedSinceServerStart;
 	private static volatile Set<String> appliedUnlocks = Set.of();
+	private static final String SENZU = "dragonminez:senzu_bean";
+	/** The unlock that makes Shenron's own Senzu wish more generous. */
+	private static final String SENZU_UNLOCK = "fortune";
+	/** Improved wish -> the DragonMineZ wish it stands in for, so the original comes back when the unlock ends. */
+	private static final Map<Wish, Wish> ORIGINALS = java.util.Collections.synchronizedMap(new java.util.IdentityHashMap<>());
 
 	private KamiWishLoader() {
 	}
@@ -53,6 +59,7 @@ public final class KamiWishLoader {
 	public static void reset() {
 		appendedSinceServerStart = false;
 		appliedUnlocks = Set.of();
+		ORIGINALS.clear();
 		KamiWishGate.setKamiStartIndex(-1);
 	}
 
@@ -65,9 +72,18 @@ public final class KamiWishLoader {
 			appliedUnlocks = unlocks;
 			Map<String, List<Wish>> all = new LinkedHashMap<>(DragonWishRegistry.getServerWishes());
 			List<Wish> base = new ArrayList<>();
-			for (Wish wish : all.getOrDefault(KamiWishGate.SHENRON, List.of())) {
-				if (!(wish instanceof KamiWish) && !(wish instanceof GatedWish)) base.add(wish);
+			boolean moreSenzu = unlocks.contains(SENZU_UNLOCK) && MixinHealth.isEnabled(MixinHealth.WISH_TYPES);
+			Map<Wish, Wish> originals = new java.util.IdentityHashMap<>();
+			for (Wish listed : all.getOrDefault(KamiWishGate.SHENRON, List.of())) {
+				if (listed instanceof KamiWish || listed instanceof GatedWish) continue;
+				// Replaced in place, never added or removed, so every DMZ wish keeps its position.
+				Wish original = ORIGINALS.getOrDefault(listed, listed);
+				Wish improved = moreSenzu ? withMoreSenzu(original) : null;
+				if (improved != null) originals.put(improved, original);
+				base.add(improved != null ? improved : original);
 			}
+			ORIGINALS.clear();
+			ORIGINALS.putAll(originals);
 			// Only the wishes the Kami has earned are listed, so list positions always match on both sides.
 			List<Wish> kami = new ArrayList<>();
 			for (Wish wish : parse(server)) {
@@ -87,6 +103,21 @@ public final class KamiWishLoader {
 		} catch (Throwable t) {
 			KamiWishGate.setKamiStartIndex(-1);
 			MixinHealth.markFailed(MixinHealth.WISH_LIST, t);
+		}
+	}
+
+	/** DMZ's Senzu wish with the configured, larger amount; null when this wish is not it (or gives enough). */
+	private static Wish withMoreSenzu(Wish wish) {
+		int count = KamiConfig.get().getSenzuWishCount();
+		if (count <= 0) return null;
+		try {
+			JsonElement json = GsonUtils.GSON.toJsonTree(wish, Wish.class);
+			if (!json.isJsonObject()) return null;
+			JsonObject raised = WishUpgradeRules.raiseItemCount(json.getAsJsonObject(), SENZU, count);
+			return raised == null ? null : GsonUtils.GSON.fromJson(raised, Wish.class);
+		} catch (RuntimeException e) {
+			KamiPath.LOGGER.warn("Kami Path: could not improve Shenron's Senzu wish: {}", e.toString());
+			return null;
 		}
 	}
 

@@ -58,7 +58,6 @@ Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/ka
 - [ ] Restore the Earth: weather clears, time jumps to dawn, dirt regrows grass nearby.
 - [ ] Bless the Harvest; Fresh Start.
 - [ ] Restore a Lost Technique: skill drops one level and its TP cost returns.
-- [ ] Safe Passage: only discovered landmarks are listed; teleports there.
 - [ ] Purify Heart / Find Balance set alignment to 100 / 50; Embrace Darkness is absent unless enabled in the wish file.
 - [ ] Change Race: stats, level and TPs kept; racial forms/skill reset; DMZ's re-customize screen opens. As Kami choosing a non-Namekian race: warning shown, title lost.
 - [ ] Data-only wishes (TPs, attributes, Senzu) work.
@@ -94,3 +93,5 @@ Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/ka
 - [ ] `showRankInNames: false` in `config/kamipath/kamipath-server.json` followed by `/kamipath reload` puts the normal Minecraft names back everywhere; `true` restores the titles.
 - [ ] `showTitles = false` in `config/kamipath-client.toml` hides the titles above heads on that client only (after rejoining).
 - [ ] In a fresh world (balls scattered, none visited), Reunite Dragon Balls brings all seven at once; the DragonMineZ radar shows none left afterwards.
+- [ ] Shenron no longer offers Safe Passage, Fresh Start or Senzu Harvest.
+- [ ] With the Wishes of Fortune unlocked and the Kami alive, Shenron's own "Senzu Beans" wish gives 32 beans (`senzuWishCount`); without them, or with the Kami dead, it gives DragonMineZ's 16 again.

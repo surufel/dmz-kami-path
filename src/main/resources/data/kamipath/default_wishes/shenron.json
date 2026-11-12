@@ -32,22 +32,10 @@
     "unlock": "land"
   },
   {
-    "name": "wish.kamipath.fresh_start.name",
-    "description": "wish.kamipath.fresh_start.desc",
-    "type": "kamipath:fresh_start",
-    "unlock": "land"
-  },
-  {
     "name": "wish.kamipath.restore_technique.name",
     "description": "wish.kamipath.restore_technique.desc",
     "type": "kamipath:restore_technique",
     "unlock": "soul"
-  },
-  {
-    "name": "wish.kamipath.safe_passage.name",
-    "description": "wish.kamipath.safe_passage.desc",
-    "type": "kamipath:safe_passage",
-    "unlock": "fortune"
   },
   {
     "name": "wish.kamipath.purify.name",
@@ -89,14 +77,6 @@
     "description": "wish.kamipath.great_attributes.desc",
     "type": "attributes",
     "amount": 300,
-    "unlock": "fortune"
-  },
-  {
-    "name": "wish.kamipath.senzu_harvest.name",
-    "description": "wish.kamipath.senzu_harvest.desc",
-    "type": "item",
-    "itemId": "dragonminez:senzu_bean",
-    "count": 32,
     "unlock": "fortune"
   }
 ]

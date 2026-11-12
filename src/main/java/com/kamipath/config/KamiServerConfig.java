@@ -12,7 +12,7 @@ import com.kamipath.power.LocateRules;
  * Fields are nullable so a partial or hand-edited file still loads; getters supply defaults and clamp.
  */
 public final class KamiServerConfig {
-	public static final String CURRENT_VERSION = "1.1.0";
+	public static final String CURRENT_VERSION = "1.2.0";
 
 	/** One power's tuning. Unused keys for a power are simply ignored. */
 	public static final class PowerConfig {
@@ -142,28 +142,6 @@ public final class KamiServerConfig {
 		}
 	}
 
-	/** A Safe Passage destination: a DMZ structure and the advancement that proves the player found it. */
-	public static final class Passage {
-		private String structure;
-		private String advancement;
-
-		public Passage() {
-		}
-
-		Passage(String structure, String advancement) {
-			this.structure = structure;
-			this.advancement = advancement;
-		}
-
-		public String getStructure() {
-			return structure == null ? "" : structure;
-		}
-
-		public String getAdvancement() {
-			return advancement == null ? "" : advancement;
-		}
-	}
-
 	private static final PowerConfig DEF_HEAL_OTHERS = new PowerConfig(120, 16, 25, 0, 8);
 	private static final PowerConfig DEF_CREATE_WEIGHTS = new PowerConfig(3, 8, 5, 0, 0);
 	private static final PowerConfig DEF_CREATE_CLOTHING = new PowerConfig(30, 8, 0, 0, 0);
@@ -187,11 +165,10 @@ public final class KamiServerConfig {
 
 	private Map<Integer, Double> weightRankShares;
 	private List<String> clothingDenyList;
-	private List<Passage> safePassage;
 
 	private Integer restoreEarthRadius;
 	private Integer harvestRadius;
-	private Integer freshStartRadius;
+	private Integer senzuWishCount;
 	private Integer divineBoonMinutes;
 	private Double divineBoonTpMultiplier;
 
@@ -234,10 +211,9 @@ public final class KamiServerConfig {
 		out.reunite = getReunite();
 		out.weightRankShares = new LinkedHashMap<>(getWeightRankShares());
 		out.clothingDenyList = new ArrayList<>(getClothingDenyList());
-		out.safePassage = new ArrayList<>(getSafePassage());
 		out.restoreEarthRadius = getRestoreEarthRadius();
 		out.harvestRadius = getHarvestRadius();
-		out.freshStartRadius = getFreshStartRadius();
+		out.senzuWishCount = getSenzuWishCount();
 		out.divineBoonMinutes = getDivineBoonMinutes();
 		out.divineBoonTpMultiplier = getDivineBoonTpMultiplier();
 		return out;
@@ -316,15 +292,6 @@ public final class KamiServerConfig {
 		return clothingDenyList.stream().filter(s -> s != null && !s.isBlank()).toList();
 	}
 
-	public List<Passage> getSafePassage() {
-		if (safePassage == null) {
-			return List.of(new Passage("dragonminez:kamilookout", "dragonminez:kamilookout"),
-					new Passage("dragonminez:goku_house", "dragonminez:gokuhouse"),
-					new Passage("dragonminez:roshi_house", "dragonminez:roshihouse"));
-		}
-		return safePassage.stream().filter(p -> p != null && !p.getStructure().isBlank()).toList();
-	}
-
 	public int getRestoreEarthRadius() {
 		return radius(restoreEarthRadius, 64);
 	}
@@ -333,8 +300,12 @@ public final class KamiServerConfig {
 		return radius(harvestRadius, 32);
 	}
 
-	public int getFreshStartRadius() {
-		return radius(freshStartRadius, 16);
+	/**
+	 * How many Senzu Beans Shenron's own Senzu wish gives while a Kami who learned the Wishes of Fortune
+	 * is alive. 0 leaves DragonMineZ's wish as it is. The wish is never lowered.
+	 */
+	public int getSenzuWishCount() {
+		return senzuWishCount != null ? Math.max(0, Math.min(senzuWishCount, 2304)) : 32;
 	}
 
 	public int getDivineBoonMinutes() {

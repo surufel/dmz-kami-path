@@ -11,7 +11,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.network.NetworkEvent;
 
-/** Opens the choice picker for a wish follow-up (kind = revive, technique, passage or race). */
+/** Opens the choice picker for a wish follow-up (kind = revive, technique or race). */
 public record OpenChoiceS2C(String kind, List<String> optionIds, List<Component> labels) {
 	private static final int MAX_OPTIONS = 200;
 

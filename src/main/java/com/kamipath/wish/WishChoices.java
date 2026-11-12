@@ -10,7 +10,6 @@ import com.kamipath.network.s2c.OpenChoiceS2C;
 import com.kamipath.wish.types.RaceChangeWish;
 import com.kamipath.wish.types.RestoreTechniqueWish;
 import com.kamipath.wish.types.ReviveNamedWish;
-import com.kamipath.wish.types.SafePassageWish;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -41,7 +40,6 @@ public final class WishChoices {
 	public static void registerDefaults() {
 		register(ReviveNamedWish.KIND, ReviveNamedWish::onChoice);
 		register(RestoreTechniqueWish.KIND, RestoreTechniqueWish::onChoice);
-		register(SafePassageWish.KIND, SafePassageWish::onChoice);
 		register(RaceChangeWish.KIND, RaceChangeWish::onChoice);
 	}
 
