@@ -1,0 +1,40 @@
+package com.kamipath.wish;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+class KamiWishGateTest {
+	@Test
+	void countOnlyForShenronWhenActive() {
+		assertEquals(3, KamiWishGate.wishCount("shenron", 1, true));
+		assertEquals(1, KamiWishGate.wishCount("shenron", 1, false));
+		assertEquals(3, KamiWishGate.wishCount("porunga", 3, true));
+		assertEquals(1, KamiWishGate.wishCount("porunga", 1, true));
+		assertEquals(5, KamiWishGate.wishCount("shenron", 5, true));
+	}
+
+	@Test
+	void gateBlocksKamiIndicesWhenInactive() {
+		assertTrue(KamiWishGate.isAllowed(13, 14, false));
+		assertFalse(KamiWishGate.isAllowed(14, 14, false));
+		assertTrue(KamiWishGate.isAllowed(14, 14, true));
+	}
+
+	@Test
+	void indicesRecomputedFromBaseSize() {
+		KamiWishGate.setKamiStartIndex(14);
+		assertFalse(KamiWishGate.isAllowed(15, KamiWishGate.kamiStartIndex(), false));
+		KamiWishGate.setKamiStartIndex(16);
+		assertTrue(KamiWishGate.isAllowed(15, KamiWishGate.kamiStartIndex(), false));
+		assertFalse(KamiWishGate.isAllowed(16, KamiWishGate.kamiStartIndex(), false));
+	}
+
+	@Test
+	void unsetStartIndexHidesNothing() {
+		KamiWishGate.setKamiStartIndex(-1);
+		assertTrue(KamiWishGate.isAllowed(200, KamiWishGate.kamiStartIndex(), false));
+	}
+}
