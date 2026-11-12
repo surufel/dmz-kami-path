@@ -16,4 +16,12 @@ public final class ClientHooks {
 	public static void openChoicePicker(String kind, List<String> optionIds, List<Component> labels) {
 		Minecraft.getInstance().setScreen(new ChoicePickerScreen(kind, optionIds, labels));
 	}
+
+	/** Recomputes the name shown above a player after their Kami Path title changed. */
+	public static void refreshDisplayName(java.util.UUID playerId) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.level == null) return;
+		net.minecraft.world.entity.player.Player player = mc.level.getPlayerByUUID(playerId);
+		if (player != null) player.refreshDisplayName();
+	}
 }

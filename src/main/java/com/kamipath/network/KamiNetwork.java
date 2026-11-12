@@ -10,6 +10,7 @@ import com.kamipath.network.c2s.SuccessionC2S;
 import com.kamipath.network.c2s.UsePowerC2S;
 import com.kamipath.network.c2s.WishChoiceC2S;
 import com.kamipath.network.s2c.KamiPlayerSyncS2C;
+import com.kamipath.network.s2c.KamiTitleS2C;
 import com.kamipath.network.s2c.KamiWorldStateS2C;
 import com.kamipath.network.s2c.KiLocateS2C;
 import com.kamipath.network.s2c.OpenChoiceS2C;
@@ -41,6 +42,7 @@ public final class KamiNetwork {
 		s2c(SuccessionOfferS2C.class, SuccessionOfferS2C::encode, SuccessionOfferS2C::decode, SuccessionOfferS2C::handle);
 		s2c(OpenChoiceS2C.class, OpenChoiceS2C::encode, OpenChoiceS2C::decode, OpenChoiceS2C::handle);
 		c2s(WishChoiceC2S.class, WishChoiceC2S::encode, WishChoiceC2S::decode, WishChoiceC2S::handle);
+		s2c(KamiTitleS2C.class, KamiTitleS2C::encode, KamiTitleS2C::decode, KamiTitleS2C::handle);
 	}
 
 	private static <T> void s2c(Class<T> type, BiConsumer<T, FriendlyByteBuf> encode, Function<FriendlyByteBuf, T> decode,

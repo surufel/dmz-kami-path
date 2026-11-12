@@ -39,6 +39,7 @@ public final class KamiCapability {
 				KamiSeatService.isKami(player.server, player.getUUID()),
 				KamiSeatService.isSuspended(player.server, player.getUUID()),
 				CreateWeightsPower.maxWeightFor(data.getRank()), data.allReadyAt())));
+		KamiTitles.refresh(player);
 	}
 
 	public static final class Provider implements ICapabilitySerializable<CompoundTag> {

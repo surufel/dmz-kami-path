@@ -22,4 +22,9 @@ public final class RankRules {
 	public static int clamp(int rank) {
 		return Math.max(NONE, Math.min(MAX, rank));
 	}
+
+	/** The rank shown after a player name: Kami only for a seated Kami, otherwise at most Candidate. */
+	public static int titleRank(int rank, boolean isKami) {
+		return isKami ? MAX : Math.min(clamp(rank), CANDIDATE);
+	}
 }

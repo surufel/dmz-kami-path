@@ -30,4 +30,12 @@ class RankRulesTest {
 		assertEquals(5, RankRules.clamp(9));
 		assertEquals(2, RankRules.clamp(2));
 	}
+
+	@Test
+	void titleShowsKamiOnlyForTheSeatedKami() {
+		assertEquals(5, RankRules.titleRank(5, true));
+		assertEquals(4, RankRules.titleRank(5, false));
+		assertEquals(2, RankRules.titleRank(2, false));
+		assertEquals(0, RankRules.titleRank(0, false));
+	}
 }

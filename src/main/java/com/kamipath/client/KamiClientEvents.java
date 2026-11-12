@@ -94,6 +94,7 @@ public final class KamiClientEvents {
 			ClientKamiWorld.set(false, false, -1, 60, java.util.List.of());
 			ClientKiLocate.clear();
 			ClientSuccession.clear();
+			com.kamipath.rank.KamiTitles.clearClientTitles();
 		}
 	}
 

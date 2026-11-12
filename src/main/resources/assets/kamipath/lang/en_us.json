@@ -13,6 +13,11 @@
   "rank.kamipath.3": "Kami's Disciple",
   "rank.kamipath.4": "Guardian Candidate",
   "rank.kamipath.5": "Kami, Guardian of Earth",
+  "title.kamipath.1": "Pilgrim",
+  "title.kamipath.2": "Apprentice",
+  "title.kamipath.3": "Disciple",
+  "title.kamipath.4": "Candidate",
+  "title.kamipath.5": "Kami-sama",
 
   "kamipath.quest.kami_pilgrim_ascent.name": "Kami Path: The Ascent",
   "kamipath.quest.kami_pilgrim_ascent.desc": "A Namekian of pure heart may seek the Guardian's seat. Climb to Kami's Lookout and present yourself to Korin.",

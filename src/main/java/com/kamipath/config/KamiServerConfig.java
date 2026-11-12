@@ -176,6 +176,7 @@ public final class KamiServerConfig {
 	private Integer alignmentGraceDays;
 	private Boolean inertBallsWhenKamiDead;
 	private Integer successionAcceptSeconds;
+	private Boolean showRankInNames;
 
 	private KiLocateConfig kiLocate;
 	private PowerConfig healOthers;
@@ -224,6 +225,7 @@ public final class KamiServerConfig {
 		out.alignmentGraceDays = getAlignmentGraceDays();
 		out.inertBallsWhenKamiDead = getInertBallsWhenKamiDead();
 		out.successionAcceptSeconds = getSuccessionAcceptSeconds();
+		out.showRankInNames = getShowRankInNames();
 		out.kiLocate = getKiLocate();
 		out.healOthers = getHealOthers();
 		out.createWeights = getCreateWeights();
@@ -263,6 +265,11 @@ public final class KamiServerConfig {
 
 	public KiLocateConfig getKiLocate() {
 		return KiLocateConfig.resolve(kiLocate);
+	}
+
+	/** Whether "Name, Rank" is shown in chat, above heads and in the player list. */
+	public boolean getShowRankInNames() {
+		return showRankInNames == null || showRankInNames;
 	}
 
 	public PowerConfig getHealOthers() {
