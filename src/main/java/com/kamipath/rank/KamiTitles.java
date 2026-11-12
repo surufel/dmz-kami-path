@@ -5,12 +5,13 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.kamipath.KamiPath;
+import com.kamipath.config.KamiClientConfig;
 import com.kamipath.config.KamiConfig;
 import com.kamipath.network.KamiNetwork;
 import com.kamipath.network.s2c.KamiTitleS2C;
 import com.kamipath.seat.KamiSeatService;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -36,11 +37,17 @@ public final class KamiTitles {
 		return RankRules.titleRank(KamiCapability.rank(player), KamiSeatService.isKami(player.server, player.getUUID()));
 	}
 
-	/** "Name, Title" with the title in light green; the name itself is left untouched. */
+	/**
+	 * "Name, Title": the whole name in light green, the title in its own colour (the Kami's is Dragon Ball
+	 * yellow). A colour the name already carries, such as a team colour, is kept.
+	 */
 	public static Component decorate(Component name, int titleRank) {
 		if (titleRank <= RankRules.NONE) return name;
-		return Component.empty().append(name).append(Component.literal(", ").withStyle(ChatFormatting.GREEN))
-				.append(Component.translatable("title.kamipath." + titleRank).withStyle(ChatFormatting.GREEN));
+		return Component.empty().withStyle(Style.EMPTY.withColor(RankRules.NAME_COLOR))
+				.append(name)
+				.append(Component.literal(", "))
+				.append(Component.translatable("title.kamipath." + titleRank)
+						.withStyle(Style.EMPTY.withColor(RankRules.titleColor(titleRank))));
 	}
 
 	/** Re-applies a player's name everywhere after their rank or the seat changed. */
@@ -61,6 +68,8 @@ public final class KamiTitles {
 
 	private static int titleRankFor(Player player) {
 		if (player instanceof ServerPlayer serverPlayer) return titleRankOf(serverPlayer);
+		// Client side: the viewer may have switched the titles off for their own screen.
+		if (!KamiClientConfig.SHOW_TITLES.get()) return RankRules.NONE;
 		return CLIENT_TITLES.getOrDefault(player.getUUID(), RankRules.NONE);
 	}
 

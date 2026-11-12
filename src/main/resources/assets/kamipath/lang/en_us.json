@@ -86,6 +86,7 @@
   "message.kamipath.succession.ineligible": "Only a Namekian Guardian Candidate of level 5000+ and GOOD alignment can become Kami.",
   "message.kamipath.succession.expired": "There is no succession offer to accept (it may have expired).",
 
+  "commands.kamipath.reload": "Kami Path server config reloaded.",
   "commands.kamipath.rank.set": "Set %s's Kami Path rank to %s",
   "commands.kamipath.set": "%s is now Kami",
   "commands.kamipath.revoke": "%s is no longer Kami",

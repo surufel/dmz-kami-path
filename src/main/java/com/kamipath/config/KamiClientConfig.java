@@ -10,6 +10,7 @@ public final class KamiClientConfig {
 	public static final ForgeConfigSpec.IntValue RADAR_MARGIN_X;
 	public static final ForgeConfigSpec.IntValue RADAR_MARGIN_Y;
 	public static final ForgeConfigSpec.BooleanValue EMPTY_HAND_OPENS_MENU;
+	public static final ForgeConfigSpec.BooleanValue SHOW_TITLES;
 
 	static {
 		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -27,6 +28,12 @@ public final class KamiClientConfig {
 		EMPTY_HAND_OPENS_MENU = builder.comment("Open the Kami menu when right-clicking the air with an empty hand.",
 						"Right-clicking a player with an empty hand, the Kami Staff and the keybind always open it.")
 				.define("emptyHandOpensMenu", false);
+		builder.pop();
+		builder.push("names");
+		SHOW_TITLES = builder.comment("Show Kami Path titles (\"Name, Kami-sama\") above players' heads on your screen.",
+						"false shows the normal Minecraft names. Chat and the player list are decided by the server:",
+						"see showRankInNames in config/kamipath/kamipath-server.json.")
+				.define("showTitles", true);
 		builder.pop();
 		SPEC = builder.build();
 	}

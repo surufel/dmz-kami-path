@@ -38,4 +38,12 @@ class RankRulesTest {
 		assertEquals(2, RankRules.titleRank(2, false));
 		assertEquals(0, RankRules.titleRank(0, false));
 	}
+
+	@Test
+	void kamiTitleIsDragonBallYellowAndOtherTitlesAreLightGreen() {
+		assertEquals(0xFF9D00, RankRules.titleColor(5));
+		assertEquals(0x55FF55, RankRules.titleColor(4));
+		assertEquals(0x55FF55, RankRules.titleColor(1));
+		assertEquals(0x55FF55, RankRules.NAME_COLOR);
+	}
 }

@@ -87,3 +87,9 @@ Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/ka
 - [ ] A new Kami sees no Kami wishes at Shenron and gets one wish. Each "Wishes of ..." quest adds its group; "The Third Wish" side quest raises Shenron to three wishes.
 - [ ] When the Kami dies, the unlocked wishes and the third wish disappear again until they are revived.
 - [ ] `/kamipath wishes unlock|lock|list <player> [key]` changes and shows a player's unlocks (keys: life, land, soul, fortune, three_wishes).
+
+## Round 3 changes (todo.md)
+
+- [ ] A titled player's whole name is light green in chat, above the head and in the player list; "Kami-sama" is Dragon Ball orange-yellow, the lower titles stay light green.
+- [ ] `showRankInNames: false` in `config/kamipath/kamipath-server.json` followed by `/kamipath reload` puts the normal Minecraft names back everywhere; `true` restores the titles.
+- [ ] `showTitles = false` in `config/kamipath-client.toml` hides the titles above heads on that client only (after rejoining).

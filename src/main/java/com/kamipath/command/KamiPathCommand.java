@@ -1,7 +1,9 @@
 package com.kamipath.command;
 
 import com.kamipath.KamiPath;
+import com.kamipath.config.KamiConfig;
 import com.kamipath.rank.KamiCapability;
+import com.kamipath.rank.KamiTitles;
 import com.kamipath.rank.RankRules;
 import com.kamipath.seat.KamiRecord;
 import com.kamipath.seat.KamiSeatData;
@@ -20,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.loading.FMLPaths;
 
 @Mod.EventBusSubscriber(modid = KamiPath.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class KamiPathCommand {
@@ -56,9 +59,20 @@ public final class KamiPathCommand {
 						.then(Commands.literal("list")
 								.then(Commands.argument("player", EntityArgument.player())
 										.executes(KamiPathCommand::listUnlocks))))
+				.then(Commands.literal("reload").executes(KamiPathCommand::reload))
 				.then(Commands.literal("seat")
 						.then(Commands.literal("clear").executes(KamiPathCommand::clearSeat))
 						.then(Commands.literal("info").executes(KamiPathCommand::seatInfo))));
+	}
+
+	/** Re-reads kamipath-server.json and re-applies what depends on it straight away (the name titles). */
+	private static int reload(CommandContext<CommandSourceStack> ctx) {
+		MinecraftServer server = ctx.getSource().getServer();
+		KamiConfig.reload(FMLPaths.CONFIGDIR.get());
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) KamiTitles.refresh(player);
+		KamiSeatService.broadcastWorldState(server);
+		ctx.getSource().sendSuccess(() -> Component.translatable("commands.kamipath.reload"), true);
+		return 1;
 	}
 
 	private static int setRank(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
