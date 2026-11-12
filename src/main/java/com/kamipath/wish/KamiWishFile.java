@@ -17,84 +17,90 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
 /**
- * Reads the Kami wish list from {@code <world>/kamipath/wishes/shenron.json}. It lives in the addon's own
- * folder because DMZ treats every file in its {@code wishes/} folder as a separate dragon.
- * The file is seeded once and never overwritten.
+ * Reads the Kami wish list from {@code config/kamipath/kamipath-wishes.json}: the addon's own wishes and
+ * any wish a server owner writes (a name, a description, a level requirement and a command).
+ * The file is commented JSON, seeded once and never overwritten.
  */
 public final class KamiWishFile {
-	private static final String DEFAULT_RESOURCE = "/data/kamipath/default_wishes/shenron.json";
-	/** Versions whose default list is kept in the jar, only to recognise a world file nobody edited. */
-	private static final String[] LEGACY_VERSIONS = {"1.0.0", "1.7.0"};
+	public static final String FILE_NAME = "kamipath-wishes.json";
+	/** The type given to an entry that has a {@code command} and no {@code type}. */
+	public static final String COMMAND_TYPE = "kamipath:command";
+	private static final String DEFAULT_RESOURCE = "/data/kamipath/default_wishes/" + FILE_NAME;
 	private static final Logger LOG = Logger.getLogger("kamipath");
 
 	private KamiWishFile() {
 	}
 
-	/** @return the enabled, well-formed wish entries, with the addon-only {@code enabled} key removed. */
-	public static List<JsonObject> load(Path worldRoot) {
-		Path file = worldRoot.resolve("kamipath").resolve("wishes").resolve("shenron.json");
+	/**
+	 * @param dir the addon's config folder ({@code config/kamipath})
+	 * @return the enabled, well-formed wish entries, each with a {@code type}, a {@code description} and a
+	 *         {@code levelRequirement}, and with the addon-only {@code enabled} key removed
+	 */
+	public static List<JsonObject> load(Path dir) {
+		Path file = dir.resolve(FILE_NAME);
 		List<JsonObject> wishes = new ArrayList<>();
 		try {
-			if (Files.exists(file)) retireUntouchedLegacyDefault(worldRoot, file);
 			if (!Files.exists(file)) seed(file);
 			if (!Files.exists(file)) return wishes;
+			// The parser skips // comments, so the commented file is plain JSON to it.
 			JsonElement root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
 			if (!root.isJsonArray()) {
-				LOG.warning("kamipath/wishes/shenron.json must be a JSON array; no Kami wishes loaded");
+				LOG.warning(FILE_NAME + " must be a list of wishes inside [ ]; no Kami wishes loaded");
 				return wishes;
 			}
 			JsonArray array = root.getAsJsonArray();
 			for (int i = 0; i < array.size(); i++) {
-				JsonElement element = array.get(i);
-				if (!element.isJsonObject() || !isString(element.getAsJsonObject(), "type")) {
-					LOG.warning("kamipath/wishes/shenron.json entry " + i + " skipped: not a wish object with a 'type'");
-					continue;
-				}
-				JsonObject wish = element.getAsJsonObject().deepCopy();
-				JsonElement enabled = wish.remove("enabled");
-				if (enabled != null && enabled.isJsonPrimitive() && !enabled.getAsBoolean()) continue;
-				wishes.add(wish);
+				JsonObject wish = normalise(array.get(i), i + 1);
+				if (wish != null) wishes.add(wish);
 			}
 		} catch (JsonParseException | IllegalStateException e) {
-			LOG.warning("kamipath/wishes/shenron.json is malformed; no Kami wishes loaded: " + e.getMessage());
+			LOG.warning(FILE_NAME + " could not be read (check for a missing comma or quote); no Kami wishes loaded: " + e.getMessage());
 			wishes.clear();
 		} catch (IOException e) {
-			LOG.log(Level.SEVERE, "Could not read kamipath/wishes/shenron.json", e);
+			LOG.log(Level.SEVERE, "Could not read " + FILE_NAME, e);
 			wishes.clear();
 		}
 		return wishes;
 	}
 
-	private static boolean isString(JsonObject object, String key) {
-		return object.has(key) && object.get(key).isJsonPrimitive() && object.get(key).getAsJsonPrimitive().isString();
+	/** One entry made ready for loading, or null (with a log line saying why) when it cannot be used. */
+	private static JsonObject normalise(JsonElement element, int position) {
+		if (!element.isJsonObject()) {
+			LOG.warning(FILE_NAME + " wish " + position + " skipped: it is not a { } entry");
+			return null;
+		}
+		JsonObject wish = element.getAsJsonObject().deepCopy();
+		JsonElement enabled = wish.remove("enabled");
+		if (enabled != null && enabled.isJsonPrimitive() && !enabled.getAsBoolean()) return null;
+		if (!isString(wish, "name") || wish.get("name").getAsString().isBlank()) {
+			LOG.warning(FILE_NAME + " wish " + position + " skipped: it needs a \"name\"");
+			return null;
+		}
+		String name = wish.get("name").getAsString();
+		if (!isString(wish, "type")) {
+			if (!wish.has("command")) {
+				LOG.warning(FILE_NAME + " wish '" + name + "' skipped: it needs a \"command\" (or a \"type\")");
+				return null;
+			}
+			wish.addProperty("type", COMMAND_TYPE);
+		}
+		if (COMMAND_TYPE.equals(wish.get("type").getAsString())
+				&& (!isString(wish, "command") || !wish.get("command").getAsString().startsWith("/"))) {
+			LOG.warning(FILE_NAME + " wish '" + name + "' skipped: its \"command\" must start with \"/\", as in the game");
+			return null;
+		}
+		if (!isString(wish, "description")) wish.addProperty("description", "");
+		wish.addProperty("levelRequirement", level(wish.get("levelRequirement")));
+		return wish;
 	}
 
-	/**
-	 * A wish file that is still exactly an older default (nobody edited it) is moved to
-	 * {@code kamipath/oldBackup/} so the current default is seeded in its place.
-	 * An edited file is always kept as it is.
-	 */
-	private static void retireUntouchedLegacyDefault(Path worldRoot, Path file) throws IOException {
-		JsonElement current;
-		try {
-			current = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
-		} catch (JsonParseException | IllegalStateException e) {
-			// An unreadable file is not an old default: leave it for the normal error path.
-			return;
-		}
-		for (String version : LEGACY_VERSIONS) {
-			try (InputStream in = KamiWishFile.class.getResourceAsStream("/data/kamipath/default_wishes/shenron_" + version + ".json")) {
-				if (in == null) continue;
-				JsonElement legacy = JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-				if (!legacy.equals(current)) continue;
-				Path backup = worldRoot.resolve("kamipath").resolve("oldBackup").resolve("wishes").resolve("shenron-" + version + ".json");
-				Files.createDirectories(backup.getParent());
-				Files.move(file, backup, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-				LOG.info("kamipath/wishes/shenron.json was the unedited " + version
-						+ " default; it was moved to kamipath/oldBackup/ and replaced by the current default");
-				return;
-			}
-		}
+	private static int level(JsonElement value) {
+		if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()) return 0;
+		return Math.max(0, value.getAsInt());
+	}
+
+	private static boolean isString(JsonObject object, String key) {
+		return object.has(key) && object.get(key).isJsonPrimitive() && object.get(key).getAsJsonPrimitive().isString();
 	}
 
 	private static void seed(Path file) throws IOException {

@@ -8,6 +8,7 @@ import com.kamipath.rank.RankRules;
 import com.kamipath.seat.KamiRecord;
 import com.kamipath.seat.KamiSeatData;
 import com.kamipath.seat.KamiSeatService;
+import com.kamipath.wish.KamiWishLoader;
 import com.kamipath.wish.TerrainRestorer;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -70,10 +71,11 @@ public final class KamiPathCommand {
 						.then(Commands.literal("info").executes(KamiPathCommand::seatInfo))));
 	}
 
-	/** Re-reads kamipath-server.json and re-applies what depends on it straight away (the name titles). */
+	/** Re-reads kamipath-server.json and kamipath-wishes.json and re-applies them straight away. */
 	private static int reload(CommandContext<CommandSourceStack> ctx) {
 		MinecraftServer server = ctx.getSource().getServer();
 		KamiConfig.reload(FMLPaths.CONFIGDIR.get());
+		KamiWishLoader.reload(server);
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) KamiTitles.refresh(player);
 		KamiSeatService.broadcastWorldState(server);
 		ctx.getSource().sendSuccess(() -> Component.translatable("commands.kamipath.reload"), true);

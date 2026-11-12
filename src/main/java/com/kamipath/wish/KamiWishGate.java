@@ -24,6 +24,11 @@ public final class KamiWishGate {
 		return unlockKey == null || unlockKey.isBlank() || activeUnlocks.contains(unlockKey);
 	}
 
+	/** A wish with a level requirement of 0 (or less) is open to every level. */
+	public static boolean meetsLevel(int levelRequirement, int playerLevel) {
+		return levelRequirement <= 0 || playerLevel >= levelRequirement;
+	}
+
 	/** A negative start index means "no Kami wishes loaded": nothing is gated. */
 	public static boolean isAllowed(int index, int startIndex, boolean upgradeActive) {
 		return startIndex < 0 || index < startIndex || upgradeActive;

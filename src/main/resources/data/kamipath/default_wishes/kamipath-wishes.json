@@ -1,0 +1,145 @@
+// DMZ Addon: Kami Path - the wishes this addon adds to Shenron.
+// Lines starting with // are comments. After editing, run /kamipath reload or restart the server.
+// To get this file back as it was shipped, delete it and restart.
+//
+// These wishes are listed after Shenron's own, and only while a living, GOOD Kami holds the seat.
+// Change, reorder, remove or add entries freely. Every entry understands:
+//
+//   name              What the wish is called in Shenron's list. Plain text. (required)
+//   description       The text shown when the wish is selected. Plain text. (default: "")
+//   levelRequirement  The level the wisher needs. 0 = any level. (default: 0)
+//   unlock            Which wish quest the Kami must have finished for this wish to be offered:
+//                     "life", "land", "soul" or "fortune". Leave it out to offer the wish as soon as
+//                     there is a Kami. (default: none)
+//   enabled           false hides the wish without deleting it. (default: true)
+//
+// YOUR OWN WISH needs only a command on top of that:
+//
+//   command           A command run by the server when the wish is granted, written as in the game:
+//                     it MUST start with "/". @s is the wisher, and %player% is replaced by their name.
+//
+//   Example:  { "name": "A Feast", "description": "Receive 16 golden carrots.", "levelRequirement": 0,
+//               "command": "/give @s minecraft:golden_carrot 16" }
+//
+// THE ADDON'S OWN WISHES have a "type" instead of a command, and some have their own extra options:
+//
+//   kamipath:revive_all         Revives dead players. alignment: "good_neutral", "evil" or "all". (default: "all")
+//   kamipath:revive_named       Revives one player the wisher picks.
+//   kamipath:divine_boon        Bonus training points for every GOOD player online (length and size: kamipath-server.json).
+//   kamipath:restore_earth      Puts destroyed ground back around the wisher (radius: kamipath-server.json).
+//   kamipath:harvest            Ripens crops around the wisher (radius: kamipath-server.json).
+//   kamipath:restore_technique  Refunds one level of a skill the wisher picks.
+//   kamipath:alignment_set      Sets the wisher's alignment. value: 0 (purely evil) to 100 (purely good). (default: 50)
+//   kamipath:race_change        Lets the wisher be reborn as another race.
+//   DragonMineZ's own types work here too, with their own options, for example:
+//   tps (amount), attributes (amount), item_list_wish (items).
+[
+  // ----- Wishes of Life -----
+  {
+    "name": "Revive the Good and the Neutral",
+    "description": "Every dead player who is not evil returns to life. Those who are away return when they next arrive.",
+    "levelRequirement": 0,
+    "unlock": "life",
+    "type": "kamipath:revive_all",
+    "alignment": "good_neutral"
+  },
+  {
+    "name": "Revive the Evil",
+    "description": "Every dead player of evil alignment returns to life. Those who are away return when they next arrive.",
+    "levelRequirement": 0,
+    "unlock": "life",
+    "type": "kamipath:revive_all",
+    "alignment": "evil"
+  },
+
+  // ----- Wishes of the Land -----
+  {
+    "name": "Restore the Earth",
+    "description": "Destroyed ground around you is put back as it was made, under clear skies and a new dawn.",
+    "levelRequirement": 0,
+    "unlock": "land",
+    "type": "kamipath:restore_earth"
+  },
+  {
+    "name": "Bless the Harvest",
+    "description": "Crops and DragonMineZ plants around you ripen at once.",
+    "levelRequirement": 0,
+    "unlock": "land",
+    "type": "kamipath:harvest"
+  },
+
+  // ----- Wishes of the Soul -----
+  {
+    "name": "Restore a Lost Technique",
+    "description": "Take one level off a skill of your choice and get its Training Points back.",
+    "levelRequirement": 0,
+    "unlock": "soul",
+    "type": "kamipath:restore_technique"
+  },
+  {
+    "name": "Purify Heart",
+    "description": "Your alignment becomes purely good.",
+    "levelRequirement": 0,
+    "unlock": "soul",
+    "type": "kamipath:alignment_set",
+    "value": 100
+  },
+  {
+    "name": "Find Balance",
+    "description": "Your alignment becomes neutral.",
+    "levelRequirement": 0,
+    "unlock": "soul",
+    "type": "kamipath:alignment_set",
+    "value": 50
+  },
+  {
+    "name": "Pure Evil",
+    "description": "Your alignment becomes purely evil.",
+    "levelRequirement": 0,
+    "unlock": "soul",
+    "type": "kamipath:alignment_set",
+    "value": 0
+  },
+  {
+    "name": "Change Race",
+    "description": "Be reborn as another race. You keep your level, stats and TPs; racial forms and racial skill are reset.",
+    "levelRequirement": 0,
+    "unlock": "soul",
+    "type": "kamipath:race_change"
+  },
+
+  // ----- Wishes of Fortune -----
+  {
+    "name": "Divine Boon",
+    "description": "Every pure-hearted player online gains extra Training Points for a while.",
+    "levelRequirement": 0,
+    "unlock": "fortune",
+    "type": "kamipath:divine_boon"
+  },
+  {
+    "name": "Training Growth",
+    "description": "Receive 5,000,000 Training Points.",
+    "levelRequirement": 0,
+    "unlock": "fortune",
+    "type": "tps",
+    "amount": 5000000
+  },
+  {
+    "name": "Power Surge",
+    "description": "Receive 300 attribute levels.",
+    "levelRequirement": 0,
+    "unlock": "fortune",
+    "type": "attributes",
+    "amount": 300
+  },
+
+  // ----- Your own wishes -----
+  // An example, switched off. Set "enabled" to true (or delete that line) to offer it.
+  {
+    "name": "A Feast",
+    "description": "Receive 16 golden carrots.",
+    "levelRequirement": 0,
+    "command": "/give @s minecraft:golden_carrot 16",
+    "enabled": false
+  }
+]

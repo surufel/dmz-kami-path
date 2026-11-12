@@ -109,3 +109,7 @@ Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/ka
 - [ ] The Kami Staff tooltip reads "The staff carried by Earth's Guardian." and "Right-click to open the Kami menu..."; it no longer mentions the Power Pole. Shenron lists "Power Surge" (attributes) and "Training Growth" (training points).
 - [ ] Finishing a rank quest or a wish quest writes nothing in chat; granting Restore the Earth or a revive wish tells only the wisher. The one server-wide line left is "<name> has ascended as Kami, Guardian of Earth!".
 - [ ] Delete `config/kamipath/kamipath-server.json` and start the server: the new file has a `//` comment above every option with its default in parentheses, no `configVersion`, and no `oldBackup` folder appears. Editing a value and running `/kamipath reload` applies it; the file is never rewritten.
+- [ ] `config/kamipath/kamipath-wishes.json` is created with a commented header and lists every addon wish in plain text. Renaming a wish there, then `/kamipath reload`, renames it at Shenron.
+- [ ] Adding `{ "name": "A Feast", "description": "...", "levelRequirement": 0, "command": "/give @s minecraft:golden_carrot 16" }` offers the wish (with a living Kami) and granting it gives the carrots. A command without the leading "/" is skipped with a line in the log.
+- [ ] A wish with `"levelRequirement": 3000` shows "Requires level 3000" (red below it, green at or above) and is refused below that level.
+- [ ] "Pure Evil" is offered once the Wishes of the Soul are learned and sets the wisher's alignment to 0.

@@ -22,6 +22,7 @@ import com.kamipath.seat.KamiWorldFlags;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
+import net.minecraftforge.fml.loading.FMLPaths;
 
 /**
  * Appends the Kami wishes to the END of Shenron's wish list after DMZ has loaded its own, and records
@@ -30,6 +31,7 @@ import net.minecraft.world.level.storage.LevelResource;
 public final class KamiWishLoader {
 	private static volatile boolean appendedSinceServerStart;
 	private static volatile Set<String> appliedUnlocks = Set.of();
+	private static volatile boolean worldFileNoted;
 	private static final String SENZU = "dragonminez:senzu_bean";
 	/** The unlock that makes Shenron's own Senzu wish more generous. */
 	private static final String SENZU_UNLOCK = "fortune";
@@ -127,6 +129,21 @@ public final class KamiWishLoader {
 		return null;
 	}
 
+	/** Re-reads kamipath-wishes.json and rebuilds Shenron's list (the reload command). */
+	public static void reload(MinecraftServer server) {
+		append(server);
+	}
+
+	/** Up to 1.13 the list lived in the world folder. That file is no longer read; say so once, and leave it. */
+	private static void noteUnusedWorldFile(MinecraftServer server) {
+		if (worldFileNoted) return;
+		worldFileNoted = true;
+		if (java.nio.file.Files.exists(server.getWorldPath(LevelResource.ROOT).resolve("kamipath").resolve("wishes").resolve("shenron.json"))) {
+			KamiPath.LOGGER.info("Kami Path: <world>/kamipath/wishes/shenron.json is no longer read. "
+					+ "The Kami wishes are now in config/kamipath/kamipath-wishes.json; copy any changes over by hand.");
+		}
+	}
+
 	private static List<Wish> parse(MinecraftServer server) {
 		List<Wish> wishes = new ArrayList<>();
 		// Addon wish types only work when DMZ's type lookup hook is in place (needed for client sync too).
@@ -137,24 +154,29 @@ public final class KamiWishLoader {
 			KamiPath.LOGGER.error("Kami Path: DMZ wish type hook is missing; Kami wishes are disabled");
 			return wishes;
 		}
-		for (JsonObject entry : KamiWishFile.load(server.getWorldPath(LevelResource.ROOT))) {
+		noteUnusedWorldFile(server);
+		for (JsonObject entry : KamiWishFile.load(FMLPaths.CONFIGDIR.get().resolve("kamipath"))) {
 			String type = entry.get("type").getAsString();
 			try {
 				boolean addon = type.startsWith(KamiWishTypes.PREFIX);
-				// Addon types read "unlock" themselves; for DMZ's own types it is taken off before parsing.
+				// Addon types read "unlock" and "levelRequirement" themselves; for DMZ's own types they are
+				// taken off before parsing and kept by the wrapper.
 				String unlock = null;
-				if (!addon && entry.has("unlock")) {
+				int levelRequirement = 0;
+				if (!addon) {
 					JsonElement key = entry.remove("unlock");
-					if (key.isJsonPrimitive()) unlock = key.getAsString();
+					if (key != null && key.isJsonPrimitive()) unlock = key.getAsString();
+					JsonElement level = entry.remove("levelRequirement");
+					if (level != null && level.isJsonPrimitive()) levelRequirement = level.getAsInt();
 				}
 				Wish parsed = GsonUtils.GSON.fromJson(entry, Wish.class);
 				if (parsed == null || parsed.getName() == null || parsed.getDescription() == null) {
-					KamiPath.LOGGER.warn("Kami Path: wish of type '{}' skipped: it needs 'name' and 'description'", type);
+					KamiPath.LOGGER.warn("Kami Path: wish of type '{}' in kamipath-wishes.json skipped: it needs a name", type);
 					continue;
 				}
-				wishes.add(addon ? parsed : new GatedWish(parsed, unlock));
+				wishes.add(addon ? parsed : new GatedWish(parsed, unlock, levelRequirement));
 			} catch (RuntimeException e) {
-				KamiPath.LOGGER.warn("Kami Path: wish of type '{}' in kamipath/wishes/shenron.json skipped: {}", type, e.toString());
+				KamiPath.LOGGER.warn("Kami Path: wish of type '{}' in kamipath-wishes.json skipped: {}", type, e.toString());
 			}
 		}
 		return wishes;

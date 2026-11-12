@@ -5,6 +5,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import com.dragonminez.common.wish.Wish;
 import com.kamipath.wish.types.AlignmentSetWish;
+import com.kamipath.wish.types.CommandWish;
 import com.kamipath.wish.types.DivineBoonWish;
 import com.kamipath.wish.types.HarvestWish;
 import com.kamipath.wish.types.RaceChangeWish;
@@ -34,6 +35,7 @@ public final class KamiWishTypes {
 
 	public static void registerDefaults() {
 		register(GatedWish.TYPE, GatedWish.class);
+		register(CommandWish.TYPE, CommandWish.class);
 		register(ReviveAllWish.TYPE, ReviveAllWish.class);
 		register(ReviveNamedWish.TYPE, ReviveNamedWish.class);
 		register(DivineBoonWish.TYPE, DivineBoonWish.class);
