@@ -86,6 +86,7 @@
   "message.kamipath.succession.ineligible": "Only a Namekian Guardian Candidate of level 5000+ and GOOD alignment can become Kami.",
   "message.kamipath.succession.expired": "There is no succession offer to accept (it may have expired).",
 
+  "commands.kamipath.restoreground": "Restoring the ground in %s chunk(s) around here.",
   "commands.kamipath.reload": "Kami Path server config reloaded.",
   "commands.kamipath.rank.set": "Set %s's Kami Path rank to %s",
   "commands.kamipath.set": "%s is now Kami",
@@ -211,8 +212,8 @@
   "wish.kamipath.divine_boon.received": "A Divine Boon is upon you: bonus TP for %s minutes.",
   "wish.kamipath.divine_boon.done": "The boon reached %s player(s).",
   "wish.kamipath.restore_earth.name": "Restore the Earth",
-  "wish.kamipath.restore_earth.desc": "Clear skies, a new dawn, and scarred land around you turned green again.",
-  "wish.kamipath.restore_earth.done": "The sky clears and the land grows green again.",
+  "wish.kamipath.restore_earth.desc": "Destroyed ground around you is put back as it was made, under clear skies and a new dawn.",
+  "wish.kamipath.restore_earth.done": "The sky clears, the wounded ground closes and the land grows green again.",
   "wish.kamipath.harvest.name": "Bless the Harvest",
   "wish.kamipath.harvest.desc": "Crops and DragonMineZ plants around you ripen at once.",
   "wish.kamipath.harvest.done": "%s plant(s) ripened.",

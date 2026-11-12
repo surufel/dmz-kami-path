@@ -95,3 +95,5 @@ Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/ka
 - [ ] In a fresh world (balls scattered, none visited), Reunite Dragon Balls brings all seven at once; the DragonMineZ radar shows none left afterwards.
 - [ ] Shenron no longer offers Safe Passage, Fresh Start or Senzu Harvest.
 - [ ] With the Wishes of Fortune unlocked and the Kami alive, Shenron's own "Senzu Beans" wish gives 32 beans (`senzuWishCount`); without them, or with the Kami dead, it gives DragonMineZ's 16 again.
+- [ ] Blast a crater, then wish Restore the Earth nearby: within a few seconds the crater is filled back to the original ground (grass or sand on top). A house standing in the area is untouched, and nothing is removed anywhere.
+- [ ] `/kamipath restoreground <radius>` does the same without a wish.

@@ -8,6 +8,7 @@ import com.kamipath.rank.RankRules;
 import com.kamipath.seat.KamiRecord;
 import com.kamipath.seat.KamiSeatData;
 import com.kamipath.seat.KamiSeatService;
+import com.kamipath.wish.TerrainRestorer;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -15,6 +16,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -60,6 +62,9 @@ public final class KamiPathCommand {
 								.then(Commands.argument("player", EntityArgument.player())
 										.executes(KamiPathCommand::listUnlocks))))
 				.then(Commands.literal("reload").executes(KamiPathCommand::reload))
+				.then(Commands.literal("restoreground")
+						.then(Commands.argument("radius", IntegerArgumentType.integer(1, 256))
+								.executes(KamiPathCommand::restoreGround)))
 				.then(Commands.literal("seat")
 						.then(Commands.literal("clear").executes(KamiPathCommand::clearSeat))
 						.then(Commands.literal("info").executes(KamiPathCommand::seatInfo))));
@@ -73,6 +78,14 @@ public final class KamiPathCommand {
 		KamiSeatService.broadcastWorldState(server);
 		ctx.getSource().sendSuccess(() -> Component.translatable("commands.kamipath.reload"), true);
 		return 1;
+	}
+
+	/** Runs the ground-restoring part of the Restore the Earth wish around the command's position. */
+	private static int restoreGround(CommandContext<CommandSourceStack> ctx) {
+		int radius = IntegerArgumentType.getInteger(ctx, "radius");
+		int chunks = TerrainRestorer.schedule(ctx.getSource().getLevel(), BlockPos.containing(ctx.getSource().getPosition()), radius);
+		ctx.getSource().sendSuccess(() -> Component.translatable("commands.kamipath.restoreground", chunks), true);
+		return chunks;
 	}
 
 	private static int setRank(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {

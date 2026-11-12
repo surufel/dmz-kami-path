@@ -5,6 +5,7 @@ import java.util.List;
 import com.kamipath.config.KamiConfig;
 import com.kamipath.wish.CrownRules;
 import com.kamipath.wish.KamiWish;
+import com.kamipath.wish.TerrainRestorer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -19,8 +20,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
- * Soothes the land around the summoning: clear skies, a new dawn, bare dirt turned back to grass, a few
- * flowers, and thin tree crowns filled in. It does not rebuild destroyed terrain.
+ * Heals the land around the summoning: destroyed ground is put back (see {@link TerrainRestorer}), and
+ * on top of that clear skies, a new dawn, bare dirt turned back to grass, a few flowers, and thin tree
+ * crowns filled in.
  */
 public final class RestoreEarthWish extends KamiWish {
 	public static final String TYPE = "kamipath:restore_earth";
@@ -40,6 +42,8 @@ public final class RestoreEarthWish extends KamiWish {
 
 		int radius = KamiConfig.get().getRestoreEarthRadius();
 		BlockPos center = player.blockPosition();
+		// The ground comes back over the next moments, a few chunks per tick.
+		TerrainRestorer.schedule(level, center, radius);
 		RandomSource random = level.getRandom();
 		BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
 		for (int dx = -radius; dx <= radius; dx++) {
