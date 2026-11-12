@@ -1,9 +1,9 @@
 {
-  "id": "kami_pilgrim_ascent",
+  "id": 1,
   "title": "kamipath.quest.kami_pilgrim_ascent.name",
   "description": "kamipath.quest.kami_pilgrim_ascent.desc",
-  "type": "SIDEQUEST",
-  "category": "kami_path",
+  "type": "SAGA",
+  "category": "saga_kami_path",
   "parallel_objectives": false,
   "party_scaling": false,
   "secret": false,

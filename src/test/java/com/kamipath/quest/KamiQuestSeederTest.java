@@ -2,11 +2,13 @@ package com.kamipath.quest;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -19,32 +21,72 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class KamiQuestSeederTest {
+	/** The twelve quests that lead to the title. */
+	private static final int PATH_QUESTS = 12;
+	/** Strongest enemy a level-3000 player (about 3000 per attribute) is expected to beat. */
+	private static final double MAX_ENEMY_HEALTH = 250_000;
+	private static final double MAX_ENEMY_DAMAGE = 3_500;
+
 	@TempDir
 	Path world;
 
-	private Path questDir() {
-		return world.resolve("dragonminez").resolve("sidequests").resolve("kami_path");
+	private Path dmz() {
+		return world.resolve("dragonminez");
 	}
 
-	private List<Path> seeded() throws IOException {
-		try (Stream<Path> s = Files.walk(questDir())) {
-			return s.filter(p -> p.toString().endsWith(".json")).sorted().toList();
+	private Path questDir() {
+		return dmz().resolve("quests").resolve("saga_kami_path");
+	}
+
+	private List<JsonObject> sagaQuests() throws IOException {
+		List<JsonObject> quests = new ArrayList<>();
+		try (Stream<Path> s = Files.list(questDir())) {
+			for (Path file : s.filter(p -> p.toString().endsWith(".json")).sorted().toList()) {
+				quests.add(JsonParser.parseString(Files.readString(file)).getAsJsonObject());
+			}
+		}
+		return quests;
+	}
+
+	private static List<JsonObject> conditions(JsonObject quest) {
+		List<JsonObject> out = new ArrayList<>();
+		for (JsonElement e : quest.getAsJsonObject("prerequisites").getAsJsonArray("conditions")) out.add(e.getAsJsonObject());
+		return out;
+	}
+
+	@Test
+	void seedsTheSagaManifestAndItsQuests() throws IOException {
+		assertTrue(KamiQuestSeeder.seed(world) >= PATH_QUESTS + 1);
+		JsonObject saga = JsonParser.parseString(Files.readString(dmz().resolve("sagas").resolve("kami_path.json"))).getAsJsonObject();
+		assertEquals("kami_path", saga.get("id").getAsString());
+		assertEquals("saga_kami_path", saga.get("questFolder").getAsString());
+		assertTrue(sagaQuests().size() >= PATH_QUESTS);
+	}
+
+	@Test
+	void questsAreNumberedInOrderAndChained() throws IOException {
+		KamiQuestSeeder.seed(world);
+		List<JsonObject> quests = sagaQuests();
+		for (int i = 0; i < quests.size(); i++) {
+			JsonObject quest = quests.get(i);
+			assertEquals(i + 1, quest.get("id").getAsInt());
+			assertEquals("SAGA", quest.get("type").getAsString());
+			if (i == 0) continue;
+			int expectedPrevious = i;
+			assertTrue(conditions(quest).stream().anyMatch(c -> c.get("type").getAsString().equals("SAGA_QUEST")
+					&& c.get("sagaId").getAsString().equals("kami_path") && c.get("questId").getAsInt() == expectedPrevious),
+					"quest " + (i + 1) + " must follow quest " + i);
 		}
 	}
 
 	@Test
-	void seedsAllWhenEmpty() throws IOException {
-		assertEquals(12, KamiQuestSeeder.seed(world));
-		assertEquals(12, seeded().size());
-	}
-
-	@Test
 	void neverOverwrites() throws IOException {
-		Path edited = questDir().resolve("1_pilgrim").resolve("kami_pilgrim_ascent.json");
+		Path edited = questDir().resolve("01_ascent.json");
 		Files.createDirectories(edited.getParent());
-		Files.writeString(edited, "{\"id\": \"kami_pilgrim_ascent\", \"edited\": true}");
+		Files.writeString(edited, "{\"id\": 1, \"edited\": true}");
 		byte[] before = Files.readAllBytes(edited);
-		assertEquals(11, KamiQuestSeeder.seed(world));
+		int first = KamiQuestSeeder.seed(world);
+		assertTrue(first > 0);
 		assertArrayEquals(before, Files.readAllBytes(edited));
 		assertEquals(0, KamiQuestSeeder.seed(world));
 	}
@@ -52,52 +94,75 @@ class KamiQuestSeederTest {
 	@Test
 	void everyQuestGatedNamekianGood() throws IOException {
 		KamiQuestSeeder.seed(world);
-		for (Path file : seeded()) {
-			JsonObject quest = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-			boolean race = false;
-			boolean alignment = false;
-			for (JsonElement e : quest.getAsJsonObject("prerequisites").getAsJsonArray("conditions")) {
-				JsonObject cond = e.getAsJsonObject();
-				String type = cond.get("type").getAsString();
-				if (type.equals("RACE") && cond.get("race").getAsString().equals("namekian")) race = true;
-				if (type.equals("ALIGNMENT") && cond.get("min").getAsInt() == 61) alignment = true;
-			}
-			assertTrue(race, file + " must require namekian");
-			assertTrue(alignment, file + " must require GOOD alignment");
+		for (JsonObject quest : sagaQuests()) {
+			List<JsonObject> conditions = conditions(quest);
+			assertTrue(conditions.stream().anyMatch(c -> c.get("type").getAsString().equals("RACE")
+					&& c.get("race").getAsString().equals("namekian")), quest.get("title") + " must require namekian");
+			assertTrue(conditions.stream().anyMatch(c -> c.get("type").getAsString().equals("ALIGNMENT")
+					&& c.get("min").getAsInt() == 61), quest.get("title") + " must require GOOD alignment");
 		}
 	}
 
 	@Test
 	void levelGatesMatchSpec() throws IOException {
 		KamiQuestSeeder.seed(world);
-		Map<String, Integer> minLevelByStage = new TreeMap<>();
-		for (Path file : seeded()) {
-			String stageDir = file.getParent().getFileName().toString();
-			JsonObject quest = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-			for (JsonElement e : quest.getAsJsonObject("prerequisites").getAsJsonArray("conditions")) {
-				JsonObject cond = e.getAsJsonObject();
-				if (cond.get("type").getAsString().equals("LEVEL")) {
-					minLevelByStage.merge(stageDir, cond.get("minLevel").getAsInt(), Math::min);
-				}
+		List<Integer> gates = new ArrayList<>();
+		for (JsonObject quest : sagaQuests().subList(0, PATH_QUESTS)) {
+			for (JsonObject cond : conditions(quest)) {
+				if (cond.get("type").getAsString().equals("LEVEL")) gates.add(cond.get("minLevel").getAsInt());
 			}
 		}
-		assertEquals(Map.of("1_pilgrim", 500, "2_apprentice", 1200, "3_disciple", 2200,
-				"4_candidate", 3500, "5_ascension", 5000), minLevelByStage);
+		assertEquals(List.of(500, 500, 1200, 1200, 1200, 2200, 2200, 3500, 3500, 3500, 5000, 5000), gates);
 	}
 
 	@Test
-	void finalQuestOfEachStageGrantsItsRank() throws IOException {
+	void ranksAreGrantedInOrder() throws IOException {
 		KamiQuestSeeder.seed(world);
-		Map<String, Integer> stageRanks = new TreeMap<>();
-		for (Path file : seeded()) {
-			JsonObject quest = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+		Map<Integer, Integer> rankByQuest = new TreeMap<>();
+		for (JsonObject quest : sagaQuests()) {
 			for (JsonElement e : quest.getAsJsonArray("rewards")) {
 				JsonObject reward = e.getAsJsonObject();
 				if (reward.get("type").getAsString().equals("KAMI_STAGE")) {
-					stageRanks.put(file.getParent().getFileName().toString(), reward.get("rank").getAsInt());
+					rankByQuest.put(quest.get("id").getAsInt(), reward.get("rank").getAsInt());
 				}
 			}
 		}
-		assertEquals(Map.of("1_pilgrim", 1, "2_apprentice", 2, "3_disciple", 3, "4_candidate", 4, "5_ascension", 5), stageRanks);
+		assertEquals(Map.of(2, 1, 5, 2, 7, 3, 10, 4, 12, 5), rankByQuest);
+	}
+
+	@Test
+	void enemiesAreBeatableAtLevelThreeThousand() throws IOException {
+		KamiQuestSeeder.seed(world);
+		List<Path> files;
+		try (Stream<Path> s = Files.walk(dmz())) {
+			files = s.filter(p -> p.toString().endsWith(".json")).toList();
+		}
+		for (Path file : files) {
+			JsonObject quest = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+			if (!quest.has("objectives")) continue;
+			for (JsonElement e : quest.getAsJsonArray("objectives")) {
+				JsonObject objective = e.getAsJsonObject();
+				if (!objective.has("health")) continue;
+				assertTrue(objective.get("health").getAsDouble() <= MAX_ENEMY_HEALTH, file + " enemy has too much health");
+				assertTrue(objective.get("meleeDamage").getAsDouble() <= MAX_ENEMY_DAMAGE, file + " enemy hits too hard");
+				assertTrue(objective.get("kiDamage").getAsDouble() <= MAX_ENEMY_DAMAGE, file + " enemy ki hits too hard");
+			}
+		}
+	}
+
+	@Test
+	void oldSideQuestDefaultsAreMovedAside() throws IOException {
+		Path old = dmz().resolve("sidequests").resolve("kami_path").resolve("1_pilgrim").resolve("kami_pilgrim_ascent.json");
+		Files.createDirectories(old.getParent());
+		Files.writeString(old, "{\"id\": \"kami_pilgrim_ascent\"}");
+		Path unrelated = dmz().resolve("sidequests").resolve("kami_path").resolve("my_own_quest.json");
+		Files.writeString(unrelated, "{\"id\": \"my_own_quest\"}");
+
+		KamiQuestSeeder.seed(world);
+
+		assertFalse(Files.exists(old));
+		assertTrue(Files.exists(world.resolve("kamipath").resolve("oldBackup").resolve("sidequests").resolve("kami_path")
+				.resolve("1_pilgrim").resolve("kami_pilgrim_ascent.json")));
+		assertTrue(Files.exists(unrelated), "files the addon never shipped are left alone");
 	}
 }

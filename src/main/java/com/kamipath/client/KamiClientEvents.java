@@ -43,14 +43,15 @@ public final class KamiClientEvents {
 		}
 
 		/**
-		 * Development aid: with {@code -Dkamipath.probeClientHooks=true}, load the two DMZ screens the addon
+		 * Development aid: with {@code -Dkamipath.probeClientHooks=true}, load the DMZ screens the addon
 		 * patches so a broken client hook shows up in the log at startup instead of when a menu is opened.
 		 */
 		@SubscribeEvent
 		public static void onClientSetup(net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent event) {
 			if (!Boolean.getBoolean("kamipath.probeClientHooks")) return;
 			for (String target : new String[]{"com.dragonminez.client.gui.character.util.BaseMenuScreen",
-					"com.dragonminez.client.gui.WishesScreen"}) {
+					"com.dragonminez.client.gui.WishesScreen",
+						"com.dragonminez.client.gui.character.QuestTreeScreen"}) {
 				try {
 					Class.forName(target, false, KamiClientEvents.class.getClassLoader());
 					KamiPath.LOGGER.info("Kami Path client hook target loaded: {}", target);

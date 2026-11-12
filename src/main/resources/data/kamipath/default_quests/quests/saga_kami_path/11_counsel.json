@@ -1,18 +1,23 @@
 {
-  "id": "kami_popo_welcome",
-  "title": "kamipath.quest.kami_popo_welcome.name",
-  "description": "kamipath.quest.kami_popo_welcome.desc",
-  "type": "SIDEQUEST",
-  "category": "kami_path",
+  "id": 11,
+  "title": "kamipath.quest.kami_ascension_counsel.name",
+  "description": "kamipath.quest.kami_ascension_counsel.desc",
+  "type": "SAGA",
+  "category": "saga_kami_path",
   "parallel_objectives": false,
   "party_scaling": false,
   "secret": false,
   "claim_mode": "TREE_OR_NPC",
-  "quest_giver": "popo",
-  "turn_in": "popo",
+  "quest_giver": "dende",
+  "turn_in": "dende",
   "prerequisites": {
     "operator": "AND",
     "conditions": [
+      {
+        "type": "SAGA_QUEST",
+        "sagaId": "kami_path",
+        "questId": 10
+      },
       {
         "type": "RACE",
         "race": "namekian"
@@ -23,28 +28,20 @@
       },
       {
         "type": "LEVEL",
-        "minLevel": 1200
-      },
-      {
-        "type": "QUEST",
-        "questId": "kami_pilgrim_sacred_water"
+        "minLevel": 5000
       }
     ]
   },
   "objectives": [
     {
       "type": "TALK_TO",
-      "npcId": "popo"
-    },
-    {
-      "type": "MEDITATE",
-      "seconds": 300
+      "npcId": "dende"
     }
   ],
   "rewards": [
     {
       "type": "TPS",
-      "amount": 600000
+      "amount": 3000000
     }
   ]
 }

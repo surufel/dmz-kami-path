@@ -1,9 +1,9 @@
 {
-  "id": "kami_disciple_dark_half",
+  "id": 6,
   "title": "kamipath.quest.kami_disciple_dark_half.name",
   "description": "kamipath.quest.kami_disciple_dark_half.desc",
-  "type": "SIDEQUEST",
-  "category": "kami_path",
+  "type": "SAGA",
+  "category": "saga_kami_path",
   "parallel_objectives": false,
   "party_scaling": false,
   "secret": false,
@@ -13,6 +13,11 @@
   "prerequisites": {
     "operator": "AND",
     "conditions": [
+      {
+        "type": "SAGA_QUEST",
+        "sagaId": "kami_path",
+        "questId": 5
+      },
       {
         "type": "RACE",
         "race": "namekian"
@@ -24,10 +29,6 @@
       {
         "type": "LEVEL",
         "minLevel": 2200
-      },
-      {
-        "type": "QUEST",
-        "questId": "kami_popo_spar"
       }
     ]
   },
@@ -42,9 +43,9 @@
       "count": 1,
       "spawn": "QUEST",
       "count_mode": "QUEST_SPAWNED_ONLY",
-      "health": 7000000,
-      "meleeDamage": 200000,
-      "kiDamage": 180000
+      "health": 79000,
+      "meleeDamage": 1060.0,
+      "kiDamage": 920.0
     }
   ],
   "rewards": [

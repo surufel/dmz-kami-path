@@ -12,6 +12,7 @@
   ],
   "client": [
     "client.BaseMenuScreenMixin",
+    "client.QuestTreeScreenMixin",
     "client.WishesScreenMixin"
   ],
   "injectors": {

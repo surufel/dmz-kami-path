@@ -7,23 +7,45 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Copies the bundled Kami Path quests into {@code <world>/dragonminez/sidequests/} so DMZ loads them like
- * its own. Existing files are never overwritten: server owners may edit or delete the path freely.
+ * Copies the bundled Kami Path saga (its manifest, its quests and its side quests) into
+ * {@code <world>/dragonminez/} so DMZ loads it like one of its own sagas and shows it in the Quest Tree.
+ * Existing files are never overwritten: server owners may edit or delete the path freely.
  */
 public final class KamiQuestSeeder {
+	public static final String SAGA_ID = "kami_path";
 	private static final String RESOURCE_ROOT = "/data/kamipath/default_quests/";
 	private static final Logger LOG = Logger.getLogger("kamipath");
+
+	/**
+	 * Defaults shipped by 1.0.0 as loose side quests, replaced by the saga. They are moved aside, not
+	 * deleted, so the old and new quests do not both show up.
+	 */
+	static final List<String> RETIRED = List.of(
+			"sidequests/kami_path/1_pilgrim/kami_pilgrim_ascent.json",
+			"sidequests/kami_path/1_pilgrim/kami_pilgrim_sacred_water.json",
+			"sidequests/kami_path/2_apprentice/kami_popo_welcome.json",
+			"sidequests/kami_path/2_apprentice/kami_popo_blind_ki.json",
+			"sidequests/kami_path/2_apprentice/kami_popo_spar.json",
+			"sidequests/kami_path/3_disciple/kami_disciple_dark_half.json",
+			"sidequests/kami_path/3_disciple/kami_disciple_vigil.json",
+			"sidequests/kami_path/4_candidate/kami_candidate_ultimate.json",
+			"sidequests/kami_path/4_candidate/kami_candidate_dragon.json",
+			"sidequests/kami_path/4_candidate/kami_candidate_guard.json",
+			"sidequests/kami_path/5_ascension/kami_ascension_counsel.json",
+			"sidequests/kami_path/5_ascension/kami_ascension_ceremony.json");
 
 	private KamiQuestSeeder() {
 	}
 
 	/** @return how many quest files were written. */
 	public static int seed(Path worldRoot) {
-		Path target = worldRoot.resolve("dragonminez").resolve("sidequests");
+		Path target = worldRoot.resolve("dragonminez");
+		retireOldDefaults(worldRoot, target);
 		int written = 0;
 		try (InputStream index = KamiQuestSeeder.class.getResourceAsStream(RESOURCE_ROOT + "index.txt")) {
 			if (index == null) {
@@ -51,5 +73,22 @@ public final class KamiQuestSeeder {
 			LOG.log(Level.SEVERE, "Could not seed Kami Path quests", e);
 		}
 		return written;
+	}
+
+	/** Moves the 1.0.0 side-quest files to {@code <world>/kamipath/oldBackup/}. */
+	private static void retireOldDefaults(Path worldRoot, Path dmzBase) {
+		Path backup = worldRoot.resolve("kamipath").resolve("oldBackup");
+		for (String relative : RETIRED) {
+			Path file = dmzBase.resolve(relative);
+			if (!Files.isRegularFile(file)) continue;
+			try {
+				Path moved = backup.resolve(relative);
+				Files.createDirectories(moved.getParent());
+				Files.move(file, moved, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+				LOG.info("Kami Path: retired old side quest " + relative + " (moved to kamipath/oldBackup/)");
+			} catch (IOException e) {
+				LOG.log(Level.WARNING, "Could not retire old Kami Path side quest " + relative + "; delete it by hand", e);
+			}
+		}
 	}
 }

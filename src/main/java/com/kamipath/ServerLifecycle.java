@@ -29,7 +29,7 @@ public final class ServerLifecycle {
 		KamiConfig.reload(FMLPaths.CONFIGDIR.get());
 		Path worldRoot = event.getServer().getWorldPath(LevelResource.ROOT);
 		int written = KamiQuestSeeder.seed(worldRoot);
-		if (written > 0) KamiPath.LOGGER.info("Kami Path: seeded {} quest file(s) into dragonminez/sidequests/kami_path", written);
+		if (written > 0) KamiPath.LOGGER.info("Kami Path: seeded {} Kami Path saga file(s) into the world's dragonminez folder", written);
 	}
 
 	@SubscribeEvent

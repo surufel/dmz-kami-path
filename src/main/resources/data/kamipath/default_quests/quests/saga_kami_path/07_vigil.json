@@ -1,9 +1,9 @@
 {
-  "id": "kami_disciple_vigil",
+  "id": 7,
   "title": "kamipath.quest.kami_disciple_vigil.name",
   "description": "kamipath.quest.kami_disciple_vigil.desc",
-  "type": "SIDEQUEST",
-  "category": "kami_path",
+  "type": "SAGA",
+  "category": "saga_kami_path",
   "parallel_objectives": false,
   "party_scaling": false,
   "secret": false,
@@ -13,6 +13,11 @@
   "prerequisites": {
     "operator": "AND",
     "conditions": [
+      {
+        "type": "SAGA_QUEST",
+        "sagaId": "kami_path",
+        "questId": 6
+      },
       {
         "type": "RACE",
         "race": "namekian"
@@ -24,10 +29,6 @@
       {
         "type": "LEVEL",
         "minLevel": 2200
-      },
-      {
-        "type": "QUEST",
-        "questId": "kami_disciple_dark_half"
       }
     ]
   },
@@ -37,9 +38,9 @@
       "entity": "dragonminez:evil_clone_nappa",
       "waves": 3,
       "mobs_per_wave": 4,
-      "health": 2500000,
-      "meleeDamage": 120000,
-      "kiDamage": 110000
+      "health": 19800,
+      "meleeDamage": 590.0,
+      "kiDamage": 530.0
     }
   ],
   "rewards": [

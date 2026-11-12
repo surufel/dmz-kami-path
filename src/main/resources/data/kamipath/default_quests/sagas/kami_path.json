@@ -1,0 +1,8 @@
+{
+  "id": "kami_path",
+  "name": "kamipath.saga.kami_path",
+  "requirements": {
+    "previousSaga": ""
+  },
+  "questFolder": "saga_kami_path"
+}

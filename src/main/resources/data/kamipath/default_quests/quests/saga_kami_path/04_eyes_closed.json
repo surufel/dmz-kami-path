@@ -1,18 +1,23 @@
 {
-  "id": "kami_candidate_dragon",
-  "title": "kamipath.quest.kami_candidate_dragon.name",
-  "description": "kamipath.quest.kami_candidate_dragon.desc",
-  "type": "SIDEQUEST",
-  "category": "kami_path",
+  "id": 4,
+  "title": "kamipath.quest.kami_popo_blind_ki.name",
+  "description": "kamipath.quest.kami_popo_blind_ki.desc",
+  "type": "SAGA",
+  "category": "saga_kami_path",
   "parallel_objectives": false,
   "party_scaling": false,
   "secret": false,
   "claim_mode": "TREE_OR_NPC",
-  "quest_giver": "dende",
-  "turn_in": "dende",
+  "quest_giver": "popo",
+  "turn_in": "popo",
   "prerequisites": {
     "operator": "AND",
     "conditions": [
+      {
+        "type": "SAGA_QUEST",
+        "sagaId": "kami_path",
+        "questId": 3
+      },
       {
         "type": "RACE",
         "race": "namekian"
@@ -23,24 +28,20 @@
       },
       {
         "type": "LEVEL",
-        "minLevel": 3500
-      },
-      {
-        "type": "QUEST",
-        "questId": "kami_candidate_ultimate"
+        "minLevel": 1200
       }
     ]
   },
   "objectives": [
     {
-      "type": "DRAGON_SUMMON",
-      "dragon": "shenron"
+      "type": "SENSE_KI",
+      "count": 10
     }
   ],
   "rewards": [
     {
       "type": "TPS",
-      "amount": 2000000
+      "amount": 600000
     }
   ]
 }

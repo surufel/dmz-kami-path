@@ -1,9 +1,9 @@
 {
-  "id": "kami_popo_spar",
+  "id": 5,
   "title": "kamipath.quest.kami_popo_spar.name",
   "description": "kamipath.quest.kami_popo_spar.desc",
-  "type": "SIDEQUEST",
-  "category": "kami_path",
+  "type": "SAGA",
+  "category": "saga_kami_path",
   "parallel_objectives": false,
   "party_scaling": false,
   "secret": false,
@@ -13,6 +13,11 @@
   "prerequisites": {
     "operator": "AND",
     "conditions": [
+      {
+        "type": "SAGA_QUEST",
+        "sagaId": "kami_path",
+        "questId": 4
+      },
       {
         "type": "RACE",
         "race": "namekian"
@@ -24,10 +29,6 @@
       {
         "type": "LEVEL",
         "minLevel": 1200
-      },
-      {
-        "type": "QUEST",
-        "questId": "kami_popo_blind_ki"
       }
     ]
   },
@@ -38,9 +39,9 @@
       "count": 1,
       "spawn": "QUEST",
       "count_mode": "QUEST_SPAWNED_ONLY",
-      "health": 3500000,
-      "meleeDamage": 110000,
-      "kiDamage": 100000
+      "health": 43000,
+      "meleeDamage": 580.0,
+      "kiDamage": 500.0
     }
   ],
   "rewards": [

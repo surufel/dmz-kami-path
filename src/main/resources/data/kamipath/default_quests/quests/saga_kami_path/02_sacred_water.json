@@ -1,9 +1,9 @@
 {
-  "id": "kami_pilgrim_sacred_water",
+  "id": 2,
   "title": "kamipath.quest.kami_pilgrim_sacred_water.name",
   "description": "kamipath.quest.kami_pilgrim_sacred_water.desc",
-  "type": "SIDEQUEST",
-  "category": "kami_path",
+  "type": "SAGA",
+  "category": "saga_kami_path",
   "parallel_objectives": false,
   "party_scaling": false,
   "secret": false,
@@ -13,6 +13,11 @@
   "prerequisites": {
     "operator": "AND",
     "conditions": [
+      {
+        "type": "SAGA_QUEST",
+        "sagaId": "kami_path",
+        "questId": 1
+      },
       {
         "type": "RACE",
         "race": "namekian"
@@ -24,10 +29,6 @@
       {
         "type": "LEVEL",
         "minLevel": 500
-      },
-      {
-        "type": "QUEST",
-        "questId": "kami_pilgrim_ascent"
       }
     ]
   },
@@ -38,9 +39,9 @@
       "count": 1,
       "spawn": "QUEST",
       "count_mode": "QUEST_SPAWNED_ONLY",
-      "health": 1500000,
-      "meleeDamage": 50000,
-      "kiDamage": 45000
+      "health": 18000,
+      "meleeDamage": 240.0,
+      "kiDamage": 210.0
     }
   ],
   "rewards": [

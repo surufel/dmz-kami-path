@@ -1,9 +1,9 @@
 {
-  "id": "kami_candidate_guard",
+  "id": 10,
   "title": "kamipath.quest.kami_candidate_guard.name",
   "description": "kamipath.quest.kami_candidate_guard.desc",
-  "type": "SIDEQUEST",
-  "category": "kami_path",
+  "type": "SAGA",
+  "category": "saga_kami_path",
   "parallel_objectives": false,
   "party_scaling": false,
   "secret": false,
@@ -13,6 +13,11 @@
   "prerequisites": {
     "operator": "AND",
     "conditions": [
+      {
+        "type": "SAGA_QUEST",
+        "sagaId": "kami_path",
+        "questId": 9
+      },
       {
         "type": "RACE",
         "race": "namekian"
@@ -24,10 +29,6 @@
       {
         "type": "LEVEL",
         "minLevel": 3500
-      },
-      {
-        "type": "QUEST",
-        "questId": "kami_candidate_dragon"
       }
     ]
   },
@@ -37,9 +38,9 @@
       "entity": "dragonminez:evil_clone_vegeta",
       "waves": 5,
       "mobs_per_wave": 5,
-      "health": 5000000,
-      "meleeDamage": 220000,
-      "kiDamage": 200000
+      "health": 31500,
+      "meleeDamage": 940.0,
+      "kiDamage": 840.0
     }
   ],
   "rewards": [

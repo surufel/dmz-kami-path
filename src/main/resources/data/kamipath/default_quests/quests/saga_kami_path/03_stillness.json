@@ -1,18 +1,23 @@
 {
-  "id": "kami_ascension_counsel",
-  "title": "kamipath.quest.kami_ascension_counsel.name",
-  "description": "kamipath.quest.kami_ascension_counsel.desc",
-  "type": "SIDEQUEST",
-  "category": "kami_path",
+  "id": 3,
+  "title": "kamipath.quest.kami_popo_welcome.name",
+  "description": "kamipath.quest.kami_popo_welcome.desc",
+  "type": "SAGA",
+  "category": "saga_kami_path",
   "parallel_objectives": false,
   "party_scaling": false,
   "secret": false,
   "claim_mode": "TREE_OR_NPC",
-  "quest_giver": "dende",
-  "turn_in": "dende",
+  "quest_giver": "popo",
+  "turn_in": "popo",
   "prerequisites": {
     "operator": "AND",
     "conditions": [
+      {
+        "type": "SAGA_QUEST",
+        "sagaId": "kami_path",
+        "questId": 2
+      },
       {
         "type": "RACE",
         "race": "namekian"
@@ -23,24 +28,24 @@
       },
       {
         "type": "LEVEL",
-        "minLevel": 5000
-      },
-      {
-        "type": "QUEST",
-        "questId": "kami_candidate_guard"
+        "minLevel": 1200
       }
     ]
   },
   "objectives": [
     {
       "type": "TALK_TO",
-      "npcId": "dende"
+      "npcId": "popo"
+    },
+    {
+      "type": "MEDITATE",
+      "seconds": 300
     }
   ],
   "rewards": [
     {
       "type": "TPS",
-      "amount": 3000000
+      "amount": 600000
     }
   ]
 }
