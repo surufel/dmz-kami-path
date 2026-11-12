@@ -1,0 +1,52 @@
+{
+  "id": "kami_popo_spar",
+  "title": "kamipath.quest.kami_popo_spar.name",
+  "description": "kamipath.quest.kami_popo_spar.desc",
+  "type": "SIDEQUEST",
+  "category": "kami_path",
+  "parallel_objectives": false,
+  "party_scaling": false,
+  "secret": false,
+  "claim_mode": "TREE_OR_NPC",
+  "quest_giver": "popo",
+  "turn_in": "popo",
+  "prerequisites": {
+    "operator": "AND",
+    "conditions": [
+      {
+        "type": "RACE",
+        "race": "namekian"
+      },
+      {
+        "type": "ALIGNMENT",
+        "min": 61
+      },
+      {
+        "type": "LEVEL",
+        "minLevel": 1200
+      },
+      {
+        "type": "QUEST",
+        "questId": "kami_popo_blind_ki"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "type": "SPAR",
+      "entity": "dragonminez:saga_piccolo",
+      "count": 1,
+      "spawn": "QUEST",
+      "count_mode": "QUEST_SPAWNED_ONLY",
+      "health": 3500000,
+      "meleeDamage": 110000,
+      "kiDamage": 100000
+    }
+  ],
+  "rewards": [
+    {
+      "type": "KAMI_STAGE",
+      "rank": 2
+    }
+  ]
+}

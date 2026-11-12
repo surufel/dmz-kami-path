@@ -1,0 +1,12 @@
+kami_path/1_pilgrim/kami_pilgrim_ascent.json
+kami_path/1_pilgrim/kami_pilgrim_sacred_water.json
+kami_path/2_apprentice/kami_popo_welcome.json
+kami_path/2_apprentice/kami_popo_blind_ki.json
+kami_path/2_apprentice/kami_popo_spar.json
+kami_path/3_disciple/kami_disciple_dark_half.json
+kami_path/3_disciple/kami_disciple_vigil.json
+kami_path/4_candidate/kami_candidate_ultimate.json
+kami_path/4_candidate/kami_candidate_dragon.json
+kami_path/4_candidate/kami_candidate_guard.json
+kami_path/5_ascension/kami_ascension_counsel.json
+kami_path/5_ascension/kami_ascension_ceremony.json

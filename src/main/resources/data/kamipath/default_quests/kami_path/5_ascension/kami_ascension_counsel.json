@@ -1,0 +1,46 @@
+{
+  "id": "kami_ascension_counsel",
+  "title": "kamipath.quest.kami_ascension_counsel.name",
+  "description": "kamipath.quest.kami_ascension_counsel.desc",
+  "type": "SIDEQUEST",
+  "category": "kami_path",
+  "parallel_objectives": false,
+  "party_scaling": false,
+  "secret": false,
+  "claim_mode": "TREE_OR_NPC",
+  "quest_giver": "dende",
+  "turn_in": "dende",
+  "prerequisites": {
+    "operator": "AND",
+    "conditions": [
+      {
+        "type": "RACE",
+        "race": "namekian"
+      },
+      {
+        "type": "ALIGNMENT",
+        "min": 61
+      },
+      {
+        "type": "LEVEL",
+        "minLevel": 5000
+      },
+      {
+        "type": "QUEST",
+        "questId": "kami_candidate_guard"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "type": "TALK_TO",
+      "npcId": "dende"
+    }
+  ],
+  "rewards": [
+    {
+      "type": "TPS",
+      "amount": 3000000
+    }
+  ]
+}

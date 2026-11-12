@@ -1,0 +1,50 @@
+{
+  "id": "kami_ascension_ceremony",
+  "title": "kamipath.quest.kami_ascension_ceremony.name",
+  "description": "kamipath.quest.kami_ascension_ceremony.desc",
+  "type": "SIDEQUEST",
+  "category": "kami_path",
+  "parallel_objectives": false,
+  "party_scaling": false,
+  "secret": false,
+  "claim_mode": "TREE_OR_NPC",
+  "quest_giver": "popo",
+  "turn_in": "popo",
+  "prerequisites": {
+    "operator": "AND",
+    "conditions": [
+      {
+        "type": "RACE",
+        "race": "namekian"
+      },
+      {
+        "type": "ALIGNMENT",
+        "min": 61
+      },
+      {
+        "type": "LEVEL",
+        "minLevel": 5000
+      },
+      {
+        "type": "QUEST",
+        "questId": "kami_ascension_counsel"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "type": "TALK_TO",
+      "npcId": "popo"
+    },
+    {
+      "type": "MEDITATE",
+      "seconds": 600
+    }
+  ],
+  "rewards": [
+    {
+      "type": "KAMI_STAGE",
+      "rank": 5
+    }
+  ]
+}

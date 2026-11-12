@@ -1,0 +1,51 @@
+{
+  "id": "kami_candidate_guard",
+  "title": "kamipath.quest.kami_candidate_guard.name",
+  "description": "kamipath.quest.kami_candidate_guard.desc",
+  "type": "SIDEQUEST",
+  "category": "kami_path",
+  "parallel_objectives": false,
+  "party_scaling": false,
+  "secret": false,
+  "claim_mode": "TREE_OR_NPC",
+  "quest_giver": "popo",
+  "turn_in": "popo",
+  "prerequisites": {
+    "operator": "AND",
+    "conditions": [
+      {
+        "type": "RACE",
+        "race": "namekian"
+      },
+      {
+        "type": "ALIGNMENT",
+        "min": 61
+      },
+      {
+        "type": "LEVEL",
+        "minLevel": 3500
+      },
+      {
+        "type": "QUEST",
+        "questId": "kami_candidate_dragon"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "type": "SURVIVE_WAVES",
+      "entity": "dragonminez:evil_clone_vegeta",
+      "waves": 5,
+      "mobs_per_wave": 5,
+      "health": 5000000,
+      "meleeDamage": 220000,
+      "kiDamage": 200000
+    }
+  ],
+  "rewards": [
+    {
+      "type": "KAMI_STAGE",
+      "rank": 4
+    }
+  ]
+}

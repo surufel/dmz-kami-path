@@ -1,0 +1,47 @@
+{
+  "id": "kami_candidate_ultimate",
+  "title": "kamipath.quest.kami_candidate_ultimate.name",
+  "description": "kamipath.quest.kami_candidate_ultimate.desc",
+  "type": "SIDEQUEST",
+  "category": "kami_path",
+  "parallel_objectives": false,
+  "party_scaling": false,
+  "secret": false,
+  "claim_mode": "TREE_OR_NPC",
+  "quest_giver": "dende",
+  "turn_in": "dende",
+  "prerequisites": {
+    "operator": "AND",
+    "conditions": [
+      {
+        "type": "RACE",
+        "race": "namekian"
+      },
+      {
+        "type": "ALIGNMENT",
+        "min": 61
+      },
+      {
+        "type": "LEVEL",
+        "minLevel": 3500
+      },
+      {
+        "type": "QUEST",
+        "questId": "kami_disciple_vigil"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "type": "SKILL",
+      "skill": "ultimate",
+      "level": 1
+    }
+  ],
+  "rewards": [
+    {
+      "type": "TPS",
+      "amount": 2000000
+    }
+  ]
+}

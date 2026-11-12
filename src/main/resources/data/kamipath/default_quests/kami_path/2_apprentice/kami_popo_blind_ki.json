@@ -1,0 +1,46 @@
+{
+  "id": "kami_popo_blind_ki",
+  "title": "kamipath.quest.kami_popo_blind_ki.name",
+  "description": "kamipath.quest.kami_popo_blind_ki.desc",
+  "type": "SIDEQUEST",
+  "category": "kami_path",
+  "parallel_objectives": false,
+  "party_scaling": false,
+  "secret": false,
+  "claim_mode": "TREE_OR_NPC",
+  "quest_giver": "popo",
+  "turn_in": "popo",
+  "prerequisites": {
+    "operator": "AND",
+    "conditions": [
+      {
+        "type": "RACE",
+        "race": "namekian"
+      },
+      {
+        "type": "ALIGNMENT",
+        "min": 61
+      },
+      {
+        "type": "LEVEL",
+        "minLevel": 1200
+      },
+      {
+        "type": "QUEST",
+        "questId": "kami_popo_welcome"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "type": "SENSE_KI",
+      "count": 10
+    }
+  ],
+  "rewards": [
+    {
+      "type": "TPS",
+      "amount": 600000
+    }
+  ]
+}

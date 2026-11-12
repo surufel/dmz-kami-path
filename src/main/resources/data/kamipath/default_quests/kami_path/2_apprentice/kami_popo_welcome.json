@@ -1,0 +1,50 @@
+{
+  "id": "kami_popo_welcome",
+  "title": "kamipath.quest.kami_popo_welcome.name",
+  "description": "kamipath.quest.kami_popo_welcome.desc",
+  "type": "SIDEQUEST",
+  "category": "kami_path",
+  "parallel_objectives": false,
+  "party_scaling": false,
+  "secret": false,
+  "claim_mode": "TREE_OR_NPC",
+  "quest_giver": "popo",
+  "turn_in": "popo",
+  "prerequisites": {
+    "operator": "AND",
+    "conditions": [
+      {
+        "type": "RACE",
+        "race": "namekian"
+      },
+      {
+        "type": "ALIGNMENT",
+        "min": 61
+      },
+      {
+        "type": "LEVEL",
+        "minLevel": 1200
+      },
+      {
+        "type": "QUEST",
+        "questId": "kami_pilgrim_sacred_water"
+      }
+    ]
+  },
+  "objectives": [
+    {
+      "type": "TALK_TO",
+      "npcId": "popo"
+    },
+    {
+      "type": "MEDITATE",
+      "seconds": 300
+    }
+  ],
+  "rewards": [
+    {
+      "type": "TPS",
+      "amount": 600000
+    }
+  ]
+}
