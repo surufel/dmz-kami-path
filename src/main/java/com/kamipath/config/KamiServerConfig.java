@@ -8,12 +8,12 @@ import java.util.Map;
 import com.kamipath.power.LocateRules;
 
 /**
- * Server config, stored as human-editable JSON in {@code config/kamipath/kamipath-server.json}.
+ * Server config, stored as human-editable, commented JSON in {@code config/kamipath/kamipath-server.json}.
  * Fields are nullable so a partial or hand-edited file still loads; getters supply defaults and clamp.
+ * There is no schema version: a new option simply takes its default until someone writes it in the file.
+ * Every option needs a line in {@link KamiConfigComments}.
  */
 public final class KamiServerConfig {
-	public static final String CURRENT_VERSION = "1.2.0";
-
 	/** One power's tuning. Unused keys for a power are simply ignored. */
 	public static final class PowerConfig {
 		private Long cooldownSeconds;
@@ -149,7 +149,6 @@ public final class KamiServerConfig {
 	/** Three Minecraft days (3 x 20 minutes). */
 	private static final PowerConfig DEF_REUNITE = new PowerConfig(3600, 0, 0, 0, 0);
 
-	private String configVersion;
 	private SeatMode seatMode;
 	private Integer alignmentGraceDays;
 	private Boolean inertBallsWhenKamiDead;
@@ -177,27 +176,9 @@ public final class KamiServerConfig {
 		return new KamiServerConfig().populated();
 	}
 
-	/**
-	 * Carries an older file's settings into this version. Sections whose defaults or meaning changed since
-	 * {@code fromVersion} are reset to the new defaults; the old file is kept in {@code oldBackup/}.
-	 */
-	public KamiServerConfig upgradedFrom(String fromVersion) {
-		KamiServerConfig out = populated();
-		if (KamiConfigIO.isOlder(fromVersion, "1.1.0")) {
-			// 1.1.0: much shorter power cooldowns, Ki Locate has per-rank timing, and every DMZ outfit is allowed unless denied.
-			out.createWeights = DEF_CREATE_WEIGHTS;
-			out.createClothing = DEF_CREATE_CLOTHING;
-			out.reunite = DEF_REUNITE;
-			out.kiLocate = KiLocateConfig.resolve(null);
-			out.clothingDenyList = new ArrayList<>();
-		}
-		return out;
-	}
-
 	/** A copy with every key present (current values where set, defaults elsewhere), for writing to disk. */
 	public KamiServerConfig populated() {
 		KamiServerConfig out = new KamiServerConfig();
-		out.configVersion = CURRENT_VERSION;
 		out.seatMode = getSeatMode();
 		out.alignmentGraceDays = getAlignmentGraceDays();
 		out.inertBallsWhenKamiDead = getInertBallsWhenKamiDead();
@@ -217,10 +198,6 @@ public final class KamiServerConfig {
 		out.divineBoonMinutes = getDivineBoonMinutes();
 		out.divineBoonTpMultiplier = getDivineBoonTpMultiplier();
 		return out;
-	}
-
-	public String getConfigVersion() {
-		return configVersion;
 	}
 
 	public SeatMode getSeatMode() {

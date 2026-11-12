@@ -11,6 +11,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Stream;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -22,10 +24,8 @@ class KamiConfigIOTest {
 		return dir.resolve("kamipath-server.json");
 	}
 
-	private long backups() throws IOException {
-		Path backup = dir.resolve("oldBackup");
-		if (!Files.isDirectory(backup)) return 0;
-		try (Stream<Path> s = Files.list(backup)) {
+	private long filesInDir() throws IOException {
+		try (Stream<Path> s = Files.list(dir)) {
 			return s.count();
 		}
 	}
@@ -44,54 +44,75 @@ class KamiConfigIOTest {
 	}
 
 	@Test
+	void theWrittenFileExplainsEveryOptionAndGivesItsDefault() throws IOException {
+		KamiConfigIO.load(dir);
+		String text = Files.readString(file(), StandardCharsets.UTF_8);
+		JsonObject defaults = new Gson().toJsonTree(KamiServerConfig.defaults()).getAsJsonObject();
+		for (String key : defaults.keySet()) {
+			int option = text.indexOf("\"" + key + "\":");
+			int comment = text.indexOf("// " + key + ": ");
+			assertTrue(comment >= 0 && comment < option, "no comment above " + key);
+			assertTrue(text.substring(comment, option).contains("(default: "), "no default given for " + key);
+		}
+		assertTrue(text.contains("// seatMode: How many Kamis"));
+		assertTrue(text.contains("(default: \"UNIQUE\")"));
+		assertTrue(text.contains("//   cooldownSeconds: Seconds before the power can be used again. 0 = no wait. (default: 3600)"));
+		assertTrue(text.contains("//   radarRange: Blocks from the centre of the Kami's radar to its edge. (default: 150)"));
+	}
+
+	@Test
+	void theCommentedFileReadsBackAsTheSameSettings() throws IOException {
+		KamiServerConfig written = KamiConfigIO.load(dir);
+		KamiServerConfig read = KamiConfigIO.load(dir);
+		Gson gson = new Gson();
+		assertEquals(gson.toJsonTree(written.populated()), gson.toJsonTree(read.populated()));
+		assertEquals(gson.toJsonTree(KamiServerConfig.defaults()), gson.toJsonTree(read.populated()));
+	}
+
+	@Test
+	void thereIsNoConfigVersion() throws IOException {
+		KamiConfigIO.load(dir);
+		assertFalse(Files.readString(file(), StandardCharsets.UTF_8).contains("configVersion"));
+	}
+
+	@Test
 	void existingFileNotOverwritten() throws IOException {
-		String custom = "{\n  \"configVersion\": \"1.2.0\",\n  \"alignmentGraceDays\": 7,\n  \"myNote\": \"keep me\"\n}";
+		String custom = "{\n  // my own note\n  \"alignmentGraceDays\": 7,\n  \"myNote\": \"keep me\"\n}";
 		Files.writeString(file(), custom);
 		byte[] before = Files.readAllBytes(file());
 		KamiServerConfig config = KamiConfigIO.load(dir);
 		assertEquals(7, config.getAlignmentGraceDays());
 		assertEquals(SeatMode.UNIQUE, config.getSeatMode());
 		assertArrayEquals(before, Files.readAllBytes(file()));
-		assertEquals(0, backups());
+		assertEquals(1, filesInDir());
 	}
 
 	@Test
-	void olderVersionBackedUpAndRegenerated() throws IOException {
-		Files.writeString(file(), "{\"configVersion\": \"0.9.0\", \"alignmentGraceDays\": 5, \"seatMode\": \"UNLIMITED\"}");
+	void aFileFromAnOlderVersionIsReadAsItIsWithNoBackup() throws IOException {
+		Files.writeString(file(), "{\"configVersion\": \"1.0.0\", \"alignmentGraceDays\": 5, \"seatMode\": \"UNLIMITED\","
+				+ " \"reunite\": {\"cooldownSeconds\": 604800}, \"freshStartRadius\": 9}");
+		byte[] before = Files.readAllBytes(file());
 		KamiServerConfig config = KamiConfigIO.load(dir);
-		assertEquals(1, backups());
 		assertEquals(5, config.getAlignmentGraceDays());
 		assertEquals(SeatMode.UNLIMITED, config.getSeatMode());
-		String rewritten = Files.readString(file(), StandardCharsets.UTF_8);
-		assertTrue(rewritten.contains("\"1.2.0\""));
-		assertTrue(rewritten.contains("\"alignmentGraceDays\": 5"));
+		assertEquals(604800L, config.getReunite().getCooldownSeconds());
+		assertArrayEquals(before, Files.readAllBytes(file()));
+		assertEquals(1, filesInDir());
 	}
 
 	@Test
-	void upgradeTo110ResetsPowerCooldownsButKeepsOtherSettings() throws IOException {
-		Files.writeString(file(), "{\"configVersion\": \"1.0.0\", \"alignmentGraceDays\": 5,"
-				+ " \"reunite\": {\"cooldownSeconds\": 604800}, \"createWeights\": {\"cooldownSeconds\": 1200},"
-				+ " \"healOthers\": {\"cooldownSeconds\": 77}}");
-		KamiServerConfig config = KamiConfigIO.load(dir);
-		assertEquals(1, backups());
-		assertEquals(3600L, config.getReunite().getCooldownSeconds());
-		assertEquals(3L, config.getCreateWeights().getCooldownSeconds());
-		assertEquals(77L, config.getHealOthers().getCooldownSeconds());
-		assertEquals(5, config.getAlignmentGraceDays());
-	}
-
-	@Test
-	void malformedFileIsBackedUpNotCrashed() throws IOException {
+	void malformedFileIsLeftAloneAndDefaultsAreUsed() throws IOException {
 		Files.writeString(file(), "this is {{ not json");
+		byte[] before = Files.readAllBytes(file());
 		KamiServerConfig config = KamiConfigIO.load(dir);
 		assertEquals(3, config.getAlignmentGraceDays());
-		assertEquals(1, backups());
-		assertTrue(Files.readString(file()).contains("\"1.2.0\""));
+		assertArrayEquals(before, Files.readAllBytes(file()));
+		assertEquals(1, filesInDir());
 	}
 
 	@Test
 	void gettersClampBadValues() throws IOException {
-		Files.writeString(file(), "{\"configVersion\": \"1.2.0\", \"restoreEarthRadius\": 99999, \"alignmentGraceDays\": -4, \"healOthers\": {\"cooldownSeconds\": -10}}");
+		Files.writeString(file(), "{\"restoreEarthRadius\": 99999, \"alignmentGraceDays\": -4, \"healOthers\": {\"cooldownSeconds\": -10}}");
 		KamiServerConfig config = KamiConfigIO.load(dir);
 		assertEquals(256, config.getRestoreEarthRadius());
 		assertEquals(0, config.getAlignmentGraceDays());
@@ -111,7 +132,7 @@ class KamiConfigIOTest {
 
 	@Test
 	void kiLocateKamiCooldownAppliesOnlyWhenEnabled() throws IOException {
-		Files.writeString(file(), "{\"configVersion\": \"1.2.0\", \"kiLocate\": {\"kamiCooldownEnabled\": true,"
+		Files.writeString(file(), "{\"kiLocate\": {\"kamiCooldownEnabled\": true,"
 				+ " \"kamiCooldownSeconds\": 45, \"ranks\": {\"3\": {\"durationSeconds\": 10, \"cooldownSeconds\": 20}}}}");
 		KamiServerConfig.KiLocateConfig locate = KamiConfigIO.load(dir).getKiLocate();
 		assertEquals(45L, locate.getKamiCooldownSeconds());
@@ -122,21 +143,7 @@ class KamiConfigIOTest {
 	@Test
 	void senzuWishCountDefaultsTo32AndCanBeSwitchedOff() throws IOException {
 		assertEquals(32, KamiServerConfig.defaults().getSenzuWishCount());
-		Files.writeString(file(), "{\"configVersion\": \"1.2.0\", \"senzuWishCount\": 0}");
+		Files.writeString(file(), "{\"senzuWishCount\": 0}");
 		assertEquals(0, KamiConfigIO.load(dir).getSenzuWishCount());
-	}
-
-	@Test
-	void upgradeTo120DropsTheRemovedWishSettingsAndKeepsTheRest() throws IOException {
-		Files.writeString(file(), "{\"configVersion\": \"1.1.0\", \"freshStartRadius\": 9, \"harvestRadius\": 40,"
-				+ " \"safePassage\": [{\"structure\": \"a:b\", \"advancement\": \"a:b\"}]}");
-		KamiServerConfig config = KamiConfigIO.load(dir);
-		assertEquals(40, config.getHarvestRadius());
-		String rewritten = Files.readString(file(), StandardCharsets.UTF_8);
-		assertTrue(rewritten.contains("\"1.2.0\""));
-		assertTrue(rewritten.contains("\"senzuWishCount\": 32"));
-		assertFalse(rewritten.contains("freshStartRadius"));
-		assertFalse(rewritten.contains("safePassage"));
-		assertEquals(1, backups());
 	}
 }
