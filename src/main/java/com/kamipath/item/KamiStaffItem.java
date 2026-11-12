@@ -23,9 +23,9 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 
 /**
- * The staff of the Guardian. It hits like DragonMineZ's Power Pole (the same attack damage and attack
- * speed, nothing else of it) and no power depends on it; right-clicking with it opens the Kami menu,
- * selecting the player being looked at.
+ * The staff of the Guardian: right-clicking with it opens the Kami menu, selecting the player being looked
+ * at. It has the attack damage and attack speed of DragonMineZ's Power Pole (nothing else of it), and no
+ * power depends on it.
  */
 public final class KamiStaffItem extends Item {
 	/** The Power Pole's numbers: PowerPoleItem is a WeaponItem(64, -2.0f, ...) on a tier that adds no damage. */
