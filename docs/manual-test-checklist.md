@@ -1,0 +1,73 @@
+# Kami Path — manual test checklist
+
+Automated tests cover the rules (ranks, seat, cooldowns, weights, wish gating, refunds, choice tokens,
+config and file handling). Everything below needs a running game. Use a creative/cheats world unless noted.
+
+Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/kamipath revoke <player>`,
+`/kamipath seat info`, `/kamipath seat clear`, plus DragonMineZ's own stat/alignment/level commands.
+
+## Startup
+- [ ] Client reaches the title screen; Mods list shows DragonMineZ and DMZ Addon - Kami Path.
+- [ ] Server log shows `Kami Path hook '<name>': enabled` for wish_types, wish_list, wish_count, wish_gate, inert_balls, quest_progress.
+- [ ] New world: `<world>/dragonminez/sidequests/kami_path/` holds 12 quest files; `<world>/kamipath/wishes/shenron.json` exists.
+- [ ] `config/kamipath/kamipath-server.json` is created with every key.
+- [ ] DMZ's log reports no errors for `kami_path` quest files.
+
+## Questline (Namekian, GOOD alignment)
+- [ ] A non-Namekian, or a Namekian who is not GOOD, cannot see/start the Kami Path quests.
+- [ ] Stage gates: quests unlock at level 500 / 1200 / 2200 / 3500 / 5000 and only after the previous quest.
+- [ ] Pilgrim: reach the Lookout, talk to Korin, win the spar -> staff received, rank 1.
+- [ ] Apprentice: MEDITATE counts only while crouched, still and unhurt on the Lookout; moving more than 1 block or taking damage resets it.
+- [ ] Apprentice: SENSE_KI keeps you blinded in the Overworld and counts hostile kills; blindness ends when the objective completes.
+- [ ] Apprentice spar -> rank 2, Ki Locate usable.
+- [ ] Disciple: Dende talk, King Piccolo spar, wave defence -> rank 3 (Heal Others, Create Weights).
+- [ ] Candidate: Ultimate skill objective completes after the Old Kai 5-minigame challenge; Shenron summon; wave defence -> rank 4 (Create Clothing).
+- [ ] Ascension with a free seat -> server-wide announcement, rank 5, all powers.
+- [ ] Ascension while another Kami exists (UNIQUE mode) -> "seat is taken" message, rank stays 4; after the seat frees, "Claim the Guardian's Seat" in the Kami menu works.
+- [ ] Spar/wave difficulty feels right for each level band (tune the JSON if not).
+
+## Kami menu and keybind
+- [ ] Rank 1: no 7th button in DMZ's menu; rank 2+: the K button appears and opens the Kami menu.
+- [ ] The keybind (default K) opens the same menu; rank 0 shows "not on the path".
+- [ ] Locked powers show which rank they need; cooldowns count down.
+- [ ] Looking at a player before opening the menu sets them as the target.
+
+## Powers
+- [ ] Ki Locate: HUD arrow/band points at the nearest Earth Dragon Ball for 60 s; refuses outside the Overworld and when no balls exist (no cooldown spent).
+- [ ] Heal Others: targeted player fully restored; with no target, nearby players restored; costs ki; refuses with too little ki.
+- [ ] Create Weights: type and value honoured; value is capped at 25% / 60% / 100% of DMZ's max weight for rank 3 / 4 / Kami; a huge typed value is clamped.
+- [ ] Create Clothing: cycles the allow-list; gives the real set to self or the target.
+- [ ] Kami's Blessing: target (or self) gets DMZ's Kami Bless effect.
+- [ ] Reunite: balls lying in the world arrive in the inventory; balls carried by another player are reported missing; with no balls found the 7-day cooldown is NOT spent; the radar shows none left afterwards.
+- [ ] Every power refuses while dead, while not GOOD, and during cooldown.
+- [ ] Staff: shows on your back when carried and not held; has no effect on powers.
+
+## Seat rules
+- [ ] UNIQUE (default): only one Kami; `/kamipath set` replaces the current one.
+- [ ] UNLIMITED (config `seatMode`): several Kamis can coexist.
+- [ ] Succession: Kami looks at a rank-4, level 5000+, GOOD Namekian, offers; target accepts within 60 s -> titles swap, old Kami is rank 4. Offer to an ineligible player is refused. Expired offer is refused.
+- [ ] Alignment: Kami drops out of GOOD -> powers sealed, Shenron upgrade off. Back to GOOD within 3 in-game days -> restored. Left dark for 3 days -> stripped to rank 4, seat free.
+- [ ] A Kami who logs out dead keeps the Dragon Balls inert while offline.
+
+## Shenron and wishes
+- [ ] No Kami: Shenron grants 1 wish and shows no Kami wishes; Earth balls work normally.
+- [ ] Living GOOD Kami: Shenron grants 3 wishes to any summoner and shows the Kami wishes.
+- [ ] Kami dead: right-clicking Earth Dragon Balls shows the "cold stone" message and does not summon. Namek balls are unaffected.
+- [ ] Revive Everyone; Bring Back the Departed (online dead player, and an offline player who is revived on next login).
+- [ ] Divine Boon: GOOD players get the effect and more TP per gain for 30 min.
+- [ ] Restore the Earth: weather clears, time jumps to dawn, dirt regrows grass nearby.
+- [ ] Bless the Harvest; Fresh Start.
+- [ ] Restore a Lost Technique: skill drops one level and its TP cost returns.
+- [ ] Safe Passage: only discovered landmarks are listed; teleports there.
+- [ ] Purify Heart / Find Balance set alignment to 100 / 50; Embrace Darkness is absent unless enabled in the wish file.
+- [ ] Change Race: stats, level and TPs kept; racial forms/skill reset; DMZ's re-customize screen opens. As Kami choosing a non-Namekian race: warning shown, title lost.
+- [ ] Data-only wishes (TPs, attributes, Senzu, revive three) work.
+- [ ] `/dmz reload` (DMZ's reload command) keeps the Kami wishes at the end of Shenron's list.
+
+## Server owners' files
+- [ ] Editing or deleting a quest file in `sidequests/kami_path/` survives a restart (deleted files are re-seeded; edited ones are kept).
+- [ ] A broken entry in `kamipath/wishes/shenron.json` is skipped with a log line; a fully broken file disables Kami wishes without a crash and is left untouched.
+- [ ] A broken `kamipath-server.json` is moved to `oldBackup/` and defaults are written.
+
+## Dedicated server
+- [ ] `runServer` starts with no client-class errors; a client can join, use a power and make a Kami wish.
