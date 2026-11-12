@@ -9,6 +9,7 @@ public final class KamiClientConfig {
 	public static final ForgeConfigSpec.IntValue HUD_Y;
 	public static final ForgeConfigSpec.IntValue RADAR_MARGIN_X;
 	public static final ForgeConfigSpec.IntValue RADAR_MARGIN_Y;
+	public static final ForgeConfigSpec.BooleanValue EMPTY_HAND_OPENS_MENU;
 
 	static {
 		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
@@ -21,6 +22,11 @@ public final class KamiClientConfig {
 				.defineInRange("radarMarginX", 6, 0, 2000);
 		RADAR_MARGIN_Y = builder.comment("Distance of the Kami radar from the top of the screen, in pixels.")
 				.defineInRange("radarMarginY", 6, 0, 2000);
+		builder.pop();
+		builder.push("menu");
+		EMPTY_HAND_OPENS_MENU = builder.comment("Open the Kami menu when right-clicking the air with an empty hand.",
+						"Right-clicking a player with an empty hand, the Kami Staff and the keybind always open it.")
+				.define("emptyHandOpensMenu", false);
 		builder.pop();
 		SPEC = builder.build();
 	}

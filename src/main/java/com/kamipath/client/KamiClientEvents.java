@@ -11,6 +11,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -18,6 +20,7 @@ import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
@@ -79,13 +82,25 @@ public final class KamiClientEvents {
 			if (event.phase != TickEvent.Phase.END) return;
 			Minecraft mc = Minecraft.getInstance();
 			while (OPEN_MENU.consumeClick()) {
-				if (mc.player == null || mc.screen != null) continue;
-				if (ClientKamiState.rank() >= 1) {
-					mc.setScreen(new KamiMenuScreen());
-				} else {
-					mc.player.displayClientMessage(Component.translatable("gui.kamipath.menu.not_on_path"), true);
-				}
+				ClientHooks.openKamiMenu(null);
 			}
+		}
+
+		/** Right-clicking a player with an empty hand selects them and opens the menu. */
+		@SubscribeEvent
+		public static void onInteractEntity(PlayerInteractEvent.EntityInteract event) {
+			if (!event.getLevel().isClientSide || event.getHand() != InteractionHand.MAIN_HAND) return;
+			if (!(event.getTarget() instanceof Player target) || !event.getItemStack().isEmpty()) return;
+			if (event.getEntity() != Minecraft.getInstance().player || ClientKamiState.rank() < 1) return;
+			ClientHooks.openKamiMenu(target);
+		}
+
+		/** Optional: right-clicking the air with an empty hand opens the menu too. */
+		@SubscribeEvent
+		public static void onRightClickEmpty(PlayerInteractEvent.RightClickEmpty event) {
+			if (event.getHand() != InteractionHand.MAIN_HAND || !KamiClientConfig.EMPTY_HAND_OPENS_MENU.get()) return;
+			if (ClientKamiState.rank() < 1) return;
+			ClientHooks.openKamiMenu(null);
 		}
 
 		@SubscribeEvent

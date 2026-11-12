@@ -24,4 +24,19 @@ public final class ClientHooks {
 		net.minecraft.world.entity.player.Player player = mc.level.getPlayerByUUID(playerId);
 		if (player != null) player.refreshDisplayName();
 	}
+
+	/**
+	 * Opens the Kami menu, or tells the player they are not on the path yet.
+	 *
+	 * @param target the player to select, or {@code null} to use whoever is under the crosshair
+	 */
+	public static void openKamiMenu(@javax.annotation.Nullable net.minecraft.world.entity.player.Player target) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.screen != null) return;
+		if (ClientKamiState.rank() < 1) {
+			mc.player.displayClientMessage(Component.translatable("gui.kamipath.menu.not_on_path"), true);
+			return;
+		}
+		mc.setScreen(target != null ? new KamiMenuScreen(target) : new KamiMenuScreen());
+	}
 }
