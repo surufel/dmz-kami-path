@@ -17,11 +17,12 @@ public final class MixinHealth {
 	public static final String WISH_GATE = "wish_gate";
 	public static final String INERT_BALLS = "inert_balls";
 	public static final String QUEST_PROGRESS = "quest_progress";
+	public static final String BALL_PLACEMENT = "ball_placement";
 	public static final String MENU_BUTTON = "menu_button";
 	public static final String QUEST_TREE = "quest_tree";
 
 	public static final List<String> SERVER_FEATURES =
-			List.of(WISH_TYPES, WISH_LIST, WISH_COUNT, WISH_GATE, INERT_BALLS, QUEST_PROGRESS);
+			List.of(WISH_TYPES, WISH_LIST, WISH_COUNT, WISH_GATE, INERT_BALLS, QUEST_PROGRESS, BALL_PLACEMENT);
 
 	private static final Set<String> APPLIED = ConcurrentHashMap.newKeySet();
 	private static final Set<String> FAILED = ConcurrentHashMap.newKeySet();

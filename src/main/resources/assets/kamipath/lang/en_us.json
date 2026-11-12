@@ -155,7 +155,7 @@
   "power.kamipath.create_weights.desc": "Create a training weight of the type and heaviness you choose.",
   "power.kamipath.create_clothing.desc": "Create any outfit out of thin air, for you or the selected player.",
   "power.kamipath.kami_bless.desc": "Bless a player with the Guardian's favour.",
-  "power.kamipath.reunite.desc": "Call Earth's Dragon Balls lying in the world to your hands.",
+  "power.kamipath.reunite.desc": "Call Earth's Dragon Balls to your hands from anywhere in the world, however far.",
   "gui.kamipath.menu.weight": "Weight",
   "gui.kamipath.menu.weight_max": "Heaviest weight you can create: %s",
   "gui.kamipath.menu.no_sets": "No outfits",

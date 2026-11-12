@@ -93,3 +93,4 @@ Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/ka
 - [ ] A titled player's whole name is light green in chat, above the head and in the player list; "Kami-sama" is Dragon Ball orange-yellow, the lower titles stay light green.
 - [ ] `showRankInNames: false` in `config/kamipath/kamipath-server.json` followed by `/kamipath reload` puts the normal Minecraft names back everywhere; `true` restores the titles.
 - [ ] `showTitles = false` in `config/kamipath-client.toml` hides the titles above heads on that client only (after rejoining).
+- [ ] In a fresh world (balls scattered, none visited), Reunite Dragon Balls brings all seven at once; the DragonMineZ radar shows none left afterwards.

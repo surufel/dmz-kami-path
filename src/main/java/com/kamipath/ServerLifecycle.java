@@ -6,6 +6,7 @@ import com.dragonminez.common.dragonball.DragonBallDefinitions;
 import com.dragonminez.common.dragonball.DragonDefinition;
 import com.kamipath.config.KamiConfig;
 import com.kamipath.hook.MixinHealth;
+import com.kamipath.mixin.DragonBallsHandlerInvoker;
 import com.kamipath.mixin.QuestEventsInvoker;
 import com.kamipath.seat.KamiSeatService;
 import com.kamipath.wish.KamiWishGate;
@@ -48,6 +49,15 @@ public final class ServerLifecycle {
 			MixinHealth.markApplied(MixinHealth.QUEST_PROGRESS);
 		} catch (Throwable t) {
 			MixinHealth.markFailed(MixinHealth.QUEST_PROGRESS, t);
+		}
+		try {
+			// DMZ's routine reads the level first, so a null level proves the hook is there without placing anything.
+			DragonBallsHandlerInvoker.kamipath$generateBallSafely(null, null, 0, null);
+			MixinHealth.markApplied(MixinHealth.BALL_PLACEMENT);
+		} catch (NullPointerException expected) {
+			MixinHealth.markApplied(MixinHealth.BALL_PLACEMENT);
+		} catch (Throwable t) {
+			MixinHealth.markFailed(MixinHealth.BALL_PLACEMENT, t);
 		}
 		try {
 			DragonDefinition shenron = DragonBallDefinitions.getDragon(KamiWishGate.SHENRON);

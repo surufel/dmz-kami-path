@@ -4,12 +4,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 import com.dragonminez.common.dragonball.DragonBallDefinitions;
 import com.dragonminez.common.dragonball.DragonBallSetDefinition;
 import com.dragonminez.server.events.DragonBallsHandler;
 import com.dragonminez.server.world.data.DragonBallSavedData;
 import com.kamipath.config.KamiServerConfig;
+import com.kamipath.hook.MixinHealth;
+import com.kamipath.mixin.DragonBallsHandlerInvoker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -19,11 +22,17 @@ import net.minecraft.world.level.block.Block;
 import net.minecraftforge.items.ItemHandlerHelper;
 
 /**
- * Calls Earth's Dragon Balls to the Kami. Only balls lying in the world are taken (one per star);
- * balls carried by players are left alone and reported as missing.
+ * Calls Earth's Dragon Balls to the Kami, one per star, from anywhere in the world: balls already lying
+ * somewhere (in any dimension) and balls DragonMineZ has scattered but not placed yet because nobody has
+ * been near them. Balls carried by players are left alone and reported as missing.
  */
 public final class ReunitePower implements KamiPower {
 	public static final String ID = "reunite";
+	private static final int MAX_AWAKEN_TRIES = 3;
+
+	/** A ball's place: balls set down by players may lie in any dimension. */
+	private record Spot(ServerLevel level, BlockPos pos) {
+	}
 
 	@Override
 	public String id() {
@@ -49,29 +58,41 @@ public final class ReunitePower implements KamiPower {
 	public Component use(ServerPlayer user, PowerContext ctx) {
 		DragonBallSetDefinition definition = DragonBallDefinitions.getBallSet(KiLocatePower.EARTH_SET);
 		if (definition == null) return Component.translatable("power.kamipath.no_balls");
-		ServerLevel level = DragonBallsHandler.getHomeLevel(user.server, definition);
-		if (level == null) return Component.translatable("power.kamipath.no_balls");
-		DragonBallSavedData data = DragonBallSavedData.get(level);
+		ServerLevel home = DragonBallsHandler.getHomeLevel(user.server, definition);
+		if (home == null) return Component.translatable("power.kamipath.no_balls");
 
-		Map<Integer, List<BlockPos>> active = new HashMap<>();
+		Map<Integer, List<Spot>> placed = new HashMap<>();
+		Map<Integer, List<Spot>> unplaced = new HashMap<>();
 		for (int star = 1; star <= ReuniteRules.STARS; star++) {
-			active.put(star, new ArrayList<>(data.getActiveBalls(KiLocatePower.EARTH_SET, star)));
+			placed.put(star, placedSpots(user, home, star));
+			List<Spot> spots = new ArrayList<>();
+			for (BlockPos target : DragonBallSavedData.get(home).getPendingBalls(KiLocatePower.EARTH_SET, star)) {
+				spots.add(new Spot(home, target));
+			}
+			unplaced.put(star, spots);
 		}
-		ReuniteRules.ReunitePlan<BlockPos> plan = ReuniteRules.plan(active);
+		ReuniteRules.ReunitePlan<Spot> plan = ReuniteRules.plan(placed, unplaced);
+
+		Map<Integer, Spot> take = new TreeMap<>(plan.take());
+		List<Integer> missing = new ArrayList<>(plan.missing());
+		for (Map.Entry<Integer, List<Spot>> entry : plan.awaken().entrySet()) {
+			Spot awakened = awaken(definition, entry.getKey(), entry.getValue());
+			if (awakened != null) take.put(entry.getKey(), awakened);
+			else missing.add(entry.getKey());
+		}
 
 		List<Integer> collected = new ArrayList<>();
-		List<Integer> missing = new ArrayList<>(plan.missing());
-		for (Map.Entry<Integer, BlockPos> entry : plan.take().entrySet()) {
+		for (Map.Entry<Integer, Spot> entry : take.entrySet()) {
 			int star = entry.getKey();
-			BlockPos pos = entry.getValue();
+			Spot spot = entry.getValue();
 			Block expected = definition.getBlockForStar(star);
 			// getBlockState loads the chunk; the ball is only taken if the tracked block is really there.
-			if (expected == null || !level.getBlockState(pos).is(expected)) {
+			if (expected == null || !spot.level().getBlockState(spot.pos()).is(expected)) {
 				missing.add(star);
 				continue;
 			}
 			// Removing the block runs DMZ's own onRemove bookkeeping, so its tracking stays consistent.
-			level.removeBlock(pos, false);
+			spot.level().removeBlock(spot.pos(), false);
 			ItemHandlerHelper.giveItemToPlayer(user, new ItemStack(expected));
 			collected.add(star);
 		}
@@ -80,6 +101,43 @@ public final class ReunitePower implements KamiPower {
 		user.sendSystemMessage(missing.isEmpty()
 				? Component.translatable("power.kamipath.reunite.all")
 				: Component.translatable("power.kamipath.reunite.some", collected.toString(), missing.toString()));
+		return null;
+	}
+
+	/** Every placed ball of a star: the set's home dimension first, then wherever players set one down. */
+	private static List<Spot> placedSpots(ServerPlayer user, ServerLevel home, int star) {
+		List<Spot> spots = new ArrayList<>();
+		for (BlockPos pos : DragonBallSavedData.get(home).getActiveBalls(KiLocatePower.EARTH_SET, star)) {
+			spots.add(new Spot(home, pos));
+		}
+		for (ServerLevel level : user.server.getAllLevels()) {
+			if (level == home) continue;
+			for (BlockPos pos : DragonBallSavedData.get(level).getActiveBalls(KiLocatePower.EARTH_SET, star)) {
+				spots.add(new Spot(level, pos));
+			}
+		}
+		return spots;
+	}
+
+	/**
+	 * A ball far from every player is only a spot DragonMineZ has assigned: it places the block when that
+	 * chunk loads. Load the chunk and let DMZ place the ball now, so it can be called like the others.
+	 */
+	private static Spot awaken(DragonBallSetDefinition definition, int star, List<Spot> spots) {
+		if (!MixinHealth.isEnabled(MixinHealth.BALL_PLACEMENT)) return null;
+		int tries = 0;
+		for (Spot spot : spots) {
+			if (tries++ >= MAX_AWAKEN_TRIES) break;
+			try {
+				spot.level().getChunk(spot.pos().getX() >> 4, spot.pos().getZ() >> 4);
+				DragonBallsHandlerInvoker.kamipath$generateBallSafely(spot.level(), definition, star, spot.pos());
+			} catch (Throwable t) {
+				MixinHealth.markFailed(MixinHealth.BALL_PLACEMENT, t);
+				return null;
+			}
+			List<BlockPos> now = DragonBallSavedData.get(spot.level()).getActiveBalls(KiLocatePower.EARTH_SET, star);
+			if (!now.isEmpty()) return new Spot(spot.level(), now.get(0));
+		}
 		return null;
 	}
 }
