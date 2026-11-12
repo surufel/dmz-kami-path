@@ -83,7 +83,7 @@ Useful commands: `/kamipath rank <player> <0-5>`, `/kamipath set <player>`, `/ka
 - [ ] The Kami menu looks like DragonMineZ's own menus (side panels, player model, bottom buttons) and the K button switches to it.
 - [ ] As a Namekian, the Quest Tree lists "Kami Path" as its own saga; as any other race it is not listed.
 - [ ] Fights are winnable at level 3000 (about 3000 per attribute). Note which ones feel too easy or too hard.
-- [ ] A new Kami sees no Kami wishes at Shenron and gets one wish. Each "Wishes of ..." quest adds its group; "The Third Wish" side quest raises Shenron to three wishes.
+- [ ] A new Kami sees no Kami wishes at Shenron and gets one wish. Each "Wishes of ..." quest adds its group (the wish count is covered in Round 4).
 - [ ] When the Kami dies, the unlocked wishes and the third wish disappear again until they are revived.
 - [ ] `/kamipath wishes unlock|lock|list <player> [key]` changes and shows a player's unlocks (keys: life, land, soul, fortune, three_wishes).
 
