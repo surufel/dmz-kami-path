@@ -122,5 +122,18 @@ lists the checks that need the game.
 
 ## License
 
-All rights reserved. Dragon Ball and its characters belong to their respective owners; this is a fan-made
-addon with no affiliation.
+Copyright (C) 2026 surufel.
+
+Kami Path is free software, licensed under the [GNU General Public License v3.0](LICENSE). You may use, study,
+share and modify it. If you distribute it or a work built on it, you must:
+
+- credit the original author (keep this copyright notice and link back to this repository),
+- say what you changed,
+- release your version under the same license, with its source code.
+
+### Credits
+
+- [DragonMineZ](https://github.com/DragonMineZ/dragonminez) (GPL-3.0): the addon builds on its API. The menu
+  button reuses its button plate, and the guides in `AI/` come from its repository.
+- Dragon Ball and its characters belong to their respective owners. This is a fan-made addon with no
+  affiliation.
